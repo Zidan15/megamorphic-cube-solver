@@ -1,25 +1,44 @@
-# Megamorphic Cube Solver
+<div align="center">
 
-Scan a Mastermorphix (also sold as the "megamorphic cube") with your phone and
-follow the animated turns until it is solved. You don't need to know how to solve a cube.
+<img src="web/icons/Icon-192.png" width="88" alt="">
 
-No puzzle at hand? Tap "See an example solve" on the first screen.
+# Mastermorphix solver
 
-<p>
-  <img src="docs/images/home.png" width="190" alt="First screen">
-  <img src="docs/images/hold.png" width="190" alt="How to hold the puzzle">
-  <img src="docs/images/turn.png" width="190" alt="One turn: turn the front clockwise">
-  <img src="docs/images/pieces.png" width="190" alt="Setting pieces by hand in 3D">
-</p>
+Scan the puzzle with your camera and follow the turns until it is solved.<br>
+You don't need to know how to solve a cube.
+
+<a href="https://zidan15.github.io/megamorphic-cube-solver/"><img src="docs/images/button-open.webp" height="44" alt="Open it in the browser"></a>
+&nbsp;
+<a href="https://github.com/Zidan15/megamorphic-cube-solver/releases/latest"><img src="docs/images/button-android.webp" height="44" alt="Android app"></a>
+&nbsp;
+<a href="https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/"><img src="docs/images/button-guide.webp" height="44" alt="3D guide"></a>
+
+<br>
+
+<img src="docs/images/screens.webp" width="800" alt="Four screens of the app: the start, how to hold the puzzle, one turn with an arrow, and setting pieces by hand in 3D">
+
+</div>
+
+<br>
+
+Megamorphic Cube Solver is a free app for one puzzle, the Mastermorphix. It is also
+called Master Pyramorphix: a 3x3 cube in the shape of a rounded pyramid with four colours.
+
+It scans the puzzle with the camera. Most other solver apps scan a normal cube, or want
+every piece entered by hand.
+
+If you would rather solve it yourself, read
+[How to solve a Mastermorphix](https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/).
+It shows every turn on a 3D puzzle, and what to do when two pieces look swapped.
 
 ## Get it
 
-- Browser, on any phone or computer: https://zidan15.github.io/megamorphic-cube-solver/
+- **Browser**, on any phone or computer: [open the solver](https://zidan15.github.io/megamorphic-cube-solver/).
   Nothing to install. You take the photos with your normal camera app.
-- Android: download `cube-solver-android.apk` from
+- **Android**: download `cube-solver-android.apk` from
   [Releases](https://github.com/Zidan15/megamorphic-cube-solver/releases/latest) and open it.
   Android asks once if your browser may install apps.
-- iPhone: use the browser version. In Safari, tap Share, then "Add to Home Screen", and it
+- **iPhone**: use the browser version. In Safari, tap Share, then "Add to Home Screen", and it
   opens like an app.
 
 <details>
@@ -40,12 +59,14 @@ With a free Apple ID, Apple lets the app run for 7 days. After that, do step 2 a
 
 ## What it does
 
-1. Scan it: one photo for each of the 6 two-colour diamonds. On Android the
-   photo takes itself when the diamond is in the outline; you can also import
+1. Scan it. You take one photo of each of the 6 two-colour diamonds. On Android the
+   photo takes itself when the diamond is in the outline, and you can also import
    photos. After each photo you compare what the app saw with your puzzle.
-2. Check the result: turn the 3D model and tap any piece that is different. The app
+2. Check the result. Turn the 3D model and tap any piece that is different. The app
    tells you when a puzzle cannot exist and which pieces to look at.
-3. Solve it: each step shows the side to turn, an arrow, and a plain sentence.
+3. Solve it. Each step shows the side to turn, an arrow and a plain sentence.
+
+No puzzle at hand? Tap "See an example solve" on the first screen.
 
 The app names the pieces like this: 4 tips (the pointy corners), 6 two-colour
 diamonds, 4 face centres (small triangles) and 12 wedges around those. Every
@@ -59,6 +80,9 @@ The stickerless 4-colour Mastermorphix: yellow, red, blue and green. It is sold
 in two mirror-image colourings, and the app asks which one you have. Other colour
 sets are not supported. If two of the colours look alike to you, switch on
 "Letters on the colours" in Settings.
+
+The smaller Pyramorphix (2x2), the bigger Megamorphix (4x4) and the Pyraminx are
+different puzzles. The app does not solve those.
 
 ## For a good scan
 
@@ -94,6 +118,9 @@ Without `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`) the Android release is signed with your local debug key. That is
 fine for your own phone, not for sharing.
 
+A tag such as `v1.7.6` publishes the Android and iPhone files and the website. Changes
+in `web/` on `main` publish the website alone.
+
 ## How it works
 
 - `lib/scanner/` finds the puzzle in a photo, reads the colours and lines up a 3D
@@ -102,10 +129,12 @@ fine for your own phone, not for sharing.
   what you can see on a Mastermorphix, including how the diamonds are turned.
 - `lib/visualizer/` draws the puzzle with `CustomPainter`, with no 3D library.
 - `lib/editor/` and `lib/solve/` are the "set up pieces" and "solve" screens.
+- `web/how-to-solve-a-mastermorphix/` is the guide: plain HTML, CSS and JavaScript.
 
 In code, moves use the usual cube letters: `U R F D L B`, `'` for
 counter-clockwise and `2` for a half turn.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The font of the guide, Readex Pro, has its own
+[open licence](web/how-to-solve-a-mastermorphix/readex-pro-license.txt).

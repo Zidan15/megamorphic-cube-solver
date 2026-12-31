@@ -1,24 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- "flutter build web --base-href" writes the folder of the site in here. -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Megamorphic Cube solver">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mastermorphix solver: scan the puzzle, follow the turns</title>
+  <meta name="description" content="Free Mastermorphix (Master Pyramorphix) solver. Take six photos and follow about 22 animated turns. In the browser or on Android, with no account.">
+  <link rel="canonical" href="https://zidan15.github.io/megamorphic-cube-solver/">
+  <!-- Google checks with this line whose site it is. It has to stay. -->
+  <meta name="google-site-verification" content="5Igi0sdbmtnAWF8HrOJGcZ9iw45qzjGcHmx7j58CEQE" />
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Megamorphic Cube Solver">
+  <meta property="og:title" content="Mastermorphix solver: scan the puzzle, follow the turns">
+  <meta property="og:description" content="Take six photos of your Mastermorphix and follow about 22 animated turns until it is solved. Free, no account.">
+  <meta property="og:url" content="https://zidan15.github.io/megamorphic-cube-solver/">
+  <meta property="og:image" content="https://zidan15.github.io/megamorphic-cube-solver/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The app at step 2 of 21, with an arrow on the side to turn, next to the words Mastermorphix solver">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -26,21 +29,63 @@
   <meta name="apple-mobile-web-app-title" content="Cube Solver">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Megamorphic Cube Solver</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Megamorphic Cube Solver",
+    "alternateName": "Mastermorphix solver",
+    "description": "Scans a Mastermorphix (Master Pyramorphix) with the camera and shows the turns that solve it.",
+    "url": "https://zidan15.github.io/megamorphic-cube-solver/",
+    "image": "https://zidan15.github.io/megamorphic-cube-solver/preview.jpg",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web browser, Android 7.0 or newer",
+    "downloadUrl": "https://github.com/Zidan15/megamorphic-cube-solver/releases/latest",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "author": { "@type": "Person", "name": "Zidan Shaikh", "url": "https://github.com/Zidan15" }
+  }
+  </script>
+
+  <style>
+    html { background: #121318; }
+    body { margin: 0; }
+    /* The words you see until the app is there. The app then covers them. */
+    #hello {
+      position: fixed; inset: 0; z-index: -1; display: grid; align-content: center; justify-items: start; gap: 1rem;
+      box-sizing: border-box; width: min(100%, 34rem); margin: auto; padding: 1.5rem; overflow: auto;
+      color: #E4E5EC; font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #hello h1 { margin: 0; font-size: clamp(1.9rem, 1.5rem + 2vw, 2.6rem); line-height: 1.15; letter-spacing: -.015em; }
+    #hello p { margin: 0; text-wrap: pretty; }
+    #hello a { color: #B3C5FF; text-underline-offset: .2em; }
+    #hello a:focus-visible { outline: 2px solid #B3C5FF; outline-offset: 3px; border-radius: 3px; }
+    #hello .wait { display: flex; align-items: center; gap: .8rem; margin-top: .75rem; color: #A9ABB8; }
+    #hello .wait::before { content: ""; width: 1.1rem; height: 1.1rem; box-sizing: border-box; border: 2px solid #3A3F52; border-top-color: #B3C5FF; border-radius: 50%; animation: round 1s linear infinite; }
+    @keyframes round { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { #hello .wait::before { animation: none; } }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <main id="hello">
+    <h1>Mastermorphix solver</h1>
+    <p>Scan your mixed-up Mastermorphix, also called Master Pyramorphix, and follow the turns one by one until it is solved. It takes six photos and about 22 turns.</p>
+    <p>It is free, there is no account, and the photos stay on your device.</p>
+    <p>Want to learn it? <a href="how-to-solve-a-mastermorphix/">How to solve a Mastermorphix, step by step in 3D</a></p>
+    <p class="wait" id="wait">The solver is loading</p>
+    <noscript><style>#wait { display: none !important; }</style><p>The solver needs JavaScript. The guide works without it.</p></noscript>
+  </main>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    // Once the app has drawn itself, the words above lie under it: nothing may click or read them any more.
+    addEventListener('flutter-first-frame', () => { document.getElementById('hello').inert = true; document.getElementById('wait').remove(); });
+    // The app writes its own name into the title. Keep the one from above.
+    const title = document.title;
+    new MutationObserver(() => { if (document.title !== title) document.title = title; }).observe(document.querySelector('title'), { childList: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

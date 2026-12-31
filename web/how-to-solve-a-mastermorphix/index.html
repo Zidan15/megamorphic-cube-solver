@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to solve a Mastermorphix, step by step in 3D</title>
+  <meta name="description" content="Solve a Mastermorphix (Master Pyramorphix) like a 3x3 cube. A 3D puzzle shows every turn, with fixes for swapped wedges, twisted tips and turned diamonds.">
+  <link rel="canonical" href="https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/">
+  <meta name="theme-color" content="#0D1018">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Megamorphic Cube Solver">
+  <meta property="og:title" content="How to solve a Mastermorphix, step by step in 3D">
+  <meta property="og:description" content="Plain steps, a 3D puzzle that shows every turn, and fixes for the places where it gets stuck.">
+  <meta property="og:url" content="https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/">
+  <meta property="og:image" content="https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Mastermorphix with its right side half way through a turn, next to the words How to solve a Mastermorphix">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="preload" href="readex-pro.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="guide.css">
+  <script type="module" src="guide.js"></script>
+  <link rel="modulepreload" href="puzzle.js">
+  <link rel="modulepreload" href="shapes.js">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to solve a Mastermorphix",
+        "description": "Solve a Mastermorphix (Master Pyramorphix) like a 3x3 cube, with a 3D puzzle that shows every turn and fixes for the places where it gets stuck.",
+        "image": "https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/preview.jpg",
+        "mainEntityOfPage": "https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/",
+        "inLanguage": "en",
+        "author": { "@type": "Person", "name": "Zidan Shaikh", "url": "https://github.com/Zidan15" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Mastermorphix solver", "item": "https://zidan15.github.io/megamorphic-cube-solver/" },
+          { "@type": "ListItem", "position": 2, "name": "How to solve a Mastermorphix", "item": "https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to the guide</a>
+
+  <header class="bar">
+    <a class="home" href="../"><img src="app-icon.webp" width="36" height="36" alt=""><span>Cube Solver</span></a>
+    <a class="go" href="../">Scan your puzzle</a>
+  </header>
+
+  <main id="guide" tabindex="-1">
+    <div data-scene="loop">
+      <h1>How to solve a Mastermorphix</h1>
+      <p class="lead">This puzzle, also called Master Pyramorphix, is a 3x3 cube in a different shape. It turns the same way and you solve it with the same steps. In a few places it gets stuck in ways a normal cube never does, and each of those has its own fix below.</p>
+      <p>If you only want it solved, <a href="../">scan it in your browser</a> and follow about 22 turns.</p>
+      <p class="with3d">The puzzle on the screen shows what you are reading about. Drag it to look around, and press a play button to see the turns.</p>
+    </div>
+
+    <nav aria-labelledby="contents">
+      <h2 id="contents">On this page</h2>
+      <ul>
+        <li><a href="#pieces">Find the cube inside it</a></li>
+        <li><a href="#turns">Read the turns</a></li>
+        <li><a href="#solve">Solve it like a 3x3</a></li>
+        <li><a href="#stuck">When it gets stuck</a></li>
+        <li><a href="#scan">Or scan it</a></li>
+        <li><a href="#questions">Questions</a></li>
+      </ul>
+    </nav>
+
+    <section aria-labelledby="pieces">
+      <div data-scene="cube">
+        <h2 id="pieces">Find the cube inside it</h2>
+        <p>A 3x3 cube has 26 pieces you can see, and so does this puzzle. Each piece has a new shape, but it sits in the same place as on a cube and moves the same way.</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th scope="col">Piece</th><th scope="col">What it looks like</th><th scope="col">On a cube</th></tr>
+        </thead>
+        <tbody>
+          <tr data-scene="diamond">
+            <th scope="row"><img src="diamond.webp" width="64" height="64" alt="" loading="lazy">Diamond <span>6 pieces</span></th>
+            <td>Two colours. Every turn spins around one of these.</td>
+            <td>A centre</td>
+          </tr>
+          <tr data-scene="wedge">
+            <th scope="row"><img src="wedge.webp" width="64" height="64" alt="" loading="lazy">Wedge <span>12 pieces</span></th>
+            <td>One colour. The three wedges of a colour look the same.</td>
+            <td>An edge</td>
+          </tr>
+          <tr data-scene="tip">
+            <th scope="row"><img src="tip.webp" width="64" height="64" alt="" loading="lazy">Tip <span>4 pieces</span></th>
+            <td>Three colours. These are the pointy corners.</td>
+            <td>A corner</td>
+          </tr>
+          <tr data-scene="centre">
+            <th scope="row"><img src="centre.webp" width="64" height="64" alt="" loading="lazy">Face centre <span>4 pieces</span></th>
+            <td>One colour, a small triangle in the middle of a side. You can't see when it is twisted.</td>
+            <td>A corner</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Where each piece belongs</h3>
+      <p>The six diamonds never change places with each other, so they show you where everything else goes.</p>
+      <ul>
+        <li data-scene="belongs-centre">Each colour is on three diamonds. Its face centre goes where those three meet. The puzzle in the picture has red on the top, front and left diamonds, so the red face centre goes between them.</li>
+        <li data-scene="belongs-wedge">A wedge goes between two diamonds that both have its colour. When it is right it lies flat. When it is in the right place but the wrong way round, it sticks out.</li>
+        <li data-scene="belongs-tip">A tip has three colours. It goes where three diamonds meet that show each of those colours twice.</li>
+      </ul>
+      <p data-scene="turned-diamond">A diamond can sit in its place and still be turned, so its colours point the wrong way. Leave that until the end.</p>
+    </section>
+
+    <section aria-labelledby="turns">
+      <div data-scene="solved">
+        <h2 id="turns">Read the turns</h2>
+        <p>Hold the puzzle with one diamond on top and one facing you. Each letter is a side, and it means a quarter turn clockwise, as if you were looking straight at that side.</p>
+      </div>
+      <ul class="keys">
+        <li><b>U</b> top</li>
+        <li><b>D</b> bottom</li>
+        <li><b>R</b> right</li>
+        <li><b>L</b> left</li>
+        <li><b>F</b> front</li>
+        <li><b>B</b> back</li>
+      </ul>
+      <p>With an apostrophe the side goes the other way. With a 2 it goes half way round.</p>
+      <ul class="keys">
+        <li><b>R'</b> right, the other way</li>
+        <li><b>F2</b> front, half a turn</li>
+      </ul>
+      <p>Some fixes also turn a slice in the middle. M goes the same way as L, E the same way as D, and S the same way as F.</p>
+      <ul class="keys">
+        <li><b>M</b> between left and right</li>
+        <li><b>E</b> between top and bottom</li>
+        <li><b>S</b> between front and back</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="solve">
+      <div data-scene="bottom">
+        <h2 id="solve">Solve it like a 3x3</h2>
+        <p>If you can already solve a 3x3, use your own way and go on with <a href="#stuck">When it gets stuck</a>.</p>
+        <p>Otherwise pick a diamond for the bottom, keep it there and work upwards. Every step brings the finished pieces back to where they were, even if they move away for a moment.</p>
+      </div>
+
+      <h3>The four bottom wedges</h3>
+      <p>Look at a place next to the bottom diamond. The colour that the bottom diamond and the side diamond share is the colour of the wedge that goes there. Turn the puzzle until that place is at the front. Bring a wedge of that colour to the top, right above the place, and turn the front half way round:</p>
+      <p class="turns" data-from="F' U F B' U' B F U' F' R' U R F2" data-look="-.4 -.02">F2</p>
+      <p>If the wedge is in but sticks out:</p>
+      <p class="turns" data-from="F' U F B' U' B F U' F' R' U R D R D' F" data-look="-.4 -.02">F' D R' D'</p>
+      <p>A wedge in the middle layer comes up when you turn one of the two sides it is on. Then turn the top to move it along, and turn the side back. A wedge in the wrong place at the bottom comes up when you turn its side half way round.</p>
+
+      <h3>The bottom corners</h3>
+      <p>Between those wedges go two tips and two face centres. Turn the puzzle until the place you want to fill is at the bottom, front right. Turn the top until the piece for it is right above that place. Then repeat these four turns until it is in and looks right:</p>
+      <p class="turns" data-from="y U R U' R' U' F' U F y U U R U' R' U' F' U F y U2 U' L' U L U F U' F' U' y y U R U' R' U R U' R' U R U' R'" data-rounds="3" data-look="-.7 .3">R U R' U'</p>
+      <p>A face centre takes one round. A tip takes one, three or five. If the piece is already at the bottom but in the wrong place, hold it at the front right and do one round. That brings it to the top.</p>
+
+      <h3>The four middle wedges</h3>
+      <p>Look for a wedge on top that belongs in the middle layer. Hold the puzzle so that its place is at the front right, then turn the top until the wedge is at the front:</p>
+      <p class="turns" data-from="F R U R' U' F' U U R U' L' U R' U' L U2 R U R' U' R' F R2 U' R' U' R U R' F' U F' U' F U R U R' U'" data-mark="UF" data-look="-.6 .45">U R U' R' U' F' U F</p>
+      <p>If its place is at the front left, do the mirror image:</p>
+      <p class="turns" data-from="F R U R' U' F' U U R U' L' U R' U' L U2 R U R' U' R' F R2 U' R' U' R U R' F' U F U F' U' L' U' L U" data-mark="UF" data-look=".6 .45">U' L' U L U F U' F'</p>
+      <p>If it sticks out afterwards, do the same turns again, then U2, then the same turns once more. If there is no such wedge on top, put any wedge in. That pushes out one you need.</p>
+
+      <h3>The top wedges, flat first</h3>
+      <p>Look at the four wedges on top and ignore their colours. Count how many stick out. It is always none, two or four.</p>
+      <ul>
+        <li>If all four stick out, turn the top a quarter. Now they all lie flat.</li>
+        <li>If two next to each other stick out, turn the top until the wedges at the front and on the left lie flat. Then do the turns below.</li>
+        <li>If two opposite each other stick out, do the turns below once and look again.</li>
+      </ul>
+      <p class="turns" data-from="R' F' M' U M' U M' U2 M U M U M U2 F R D R L D2 R' L' D R L D2 R' L' B R L B2 R' L' B R L B2 R' L' F R L F2 R' L' F R L F2 R' L' U R L U2 R' L' U R L U2 R' L'" data-mark="UR UB" data-dim="" data-look="-.95 .6">F R U R' U' F'</p>
+
+      <h3 id="places">The top corners, in their places</h3>
+      <p>Now look at the two tips and two face centres on top. First each one has to be in its own place. It may still be twisted. If one is right, hold it at the front right. The other three go round, so do this once or twice:</p>
+      <p class="turns" data-from="R' D' R D R' D' R D U2 R' D' R D R' D' R D R' D' R D R' D' R D U2 M U M' U2 M U M' L' U R U' L U R' U'" data-mark="UFL UBL UBR" data-dim="" data-look="-.45 .75">U R U' L' U R' U' L</p>
+      <p>If none is right, do it once from any side and look again. If two are right and the other two need to swap, go to <a href="#corners">Two corners look swapped</a>.</p>
+
+      <h3>The tips</h3>
+      <p>Hold the puzzle with a twisted tip on top, at the front right, and repeat until that tip is right:</p>
+      <p class="turns" data-from="U2 D' R' D R D' R' D R D' R' D R D' R' D R U2 D' R' D R D' R' D R" data-rounds="2" data-mark="UFR" data-dim="" data-look="-.7 .5">R' D' R D</p>
+      <p>It takes two or four rounds. A tip on top is right when the colour that the top diamond doesn't have points down.</p>
+      <p>The lower layers look broken now, and that is fine. Keep holding the puzzle the same way. Turn only the top until the other tip is at the front right, and repeat the same four turns there if it is twisted.</p>
+      <p>If the lower layers are still broken when both tips are right, turn the top until a face centre is at the front right. Repeat the four turns until the lower layers are whole. A face centre can be twisted too, and this is the only way to notice it. At the end, turn the top back to where it was.</p>
+
+      <h3>What is left</h3>
+      <p>Some wedges on top may still have the wrong colour, and some diamonds may be turned. Both are normal on this puzzle, and the fixes are in the next part.</p>
+    </section>
+
+    <section aria-labelledby="stuck">
+      <div data-scene="same">
+        <h2 id="stuck">When it gets stuck</h2>
+        <p>People call these cases parity. On a 3x3 they can't happen. Here they can, because some pieces look the same: when two red wedges change places, you can't see it.</p>
+      </div>
+
+      <h3 id="corners">Two corners look swapped</h3>
+      <p>Two pieces on top sit in each other's place, and everything else is where it belongs. Hold the puzzle so that both are on the right:</p>
+      <p class="turns" data-from="M U' M' U2 M U' M' B R L B2 R' L' B R L B2 R' L' U R L U2 R' L' U R L U2 R' L' F R U' R' U R U R2 F' R U R U' R'" data-dim="" data-look="-.8 .65">R U R' U' R' F R2 U' R' U' R U R' F'</p>
+      <p>Now the left and the right wedge on top look swapped, and the top diamond has made a quarter turn. Both are fixed below. If the two pieces are diagonally across from each other, do these turns from any side. After that three pieces are left to send round, as in <a href="#places">The top corners, in their places</a>.</p>
+
+      <h3 id="tip">One tip is twisted</h3>
+      <p>Hold the puzzle so that the tip is on top, at the front right. Two rounds of R' D' R D twist it one way, four rounds the other way. The rest of the turns puts everything else back:</p>
+      <p class="turns" data-from="U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R" data-look="-.7 .5">(R' D' R D) ×2 U (R' D' R D) ×4 U'</p>
+      <p>If the tip isn't right after two rounds, do two more, and then only two after the U.</p>
+
+      <h3 id="wedges">Two wedges on top look swapped</h3>
+      <p>Hold the puzzle with one top tip at the front right. The other top tip is then at the back left. Now see which two wedges are in each other's place.</p>
+      <p>Left and right:</p>
+      <p class="turns" data-from="M U' M' U2 M U' M' B R L B2 R' L' B R L B2 R' L' U R L U2 R' L' U R L U2 R' L'" data-look="-.45 .8">M U M' U2 M U M'</p>
+      <p>Front and right:</p>
+      <p class="turns" data-from="M U M' U2 M U M' B R L B2 R' L' B R L B2 R' L' U R L U2 R' L' U R L U2 R' L'" data-look="-.6 .65">M U' M' U2 M U' M'</p>
+      <p>Front and back:</p>
+      <p class="turns" data-from="S U S' U2 S U S' L F B L2 F' B' L F B L2 F' B' U R L U2 R' L' U R L U2 R' L'" data-look="-.45 .85">S U' S' U2 S U' S'</p>
+      <p>If it is the back and the left one, turn the whole puzzle half way round. Now they are at the front and on the right. If all four are wrong, do any of these once and look again.</p>
+      <p>Each of these also gives two diamonds half a turn, the top one and one more. That comes next.</p>
+
+      <h3 id="diamonds">A diamond is turned</h3>
+      <p>If it is half a turn off, hold the puzzle with that diamond on top:</p>
+      <p class="turns" data-from="U R L U2 R' L' U R L U2 R' L'" data-look="-.45 .95">(U R L U2 R' L') ×2</p>
+      <p>If two diamonds are a quarter turn off, hold one of them on top and the other on the left. When the left one has to turn clockwise, seen from the left:</p>
+      <p class="turns" data-from="U M E M' U' M E' M'" data-look=".6 .5">M E M' U M E' M' U'</p>
+      <p>When it has to turn the other way:</p>
+      <p class="turns" data-from="M E M' U M E' M' U'" data-look=".6 .5">U M E M' U' M E' M'</p>
+      <p>If the top one is half a turn off after that, use the first fix. Two that are opposite each other can't be on top and on the left at once. Then use one of them together with any diamond next to it, and look again.</p>
+
+      <h3>What turning can't cause</h3>
+      <p>If one wedge sticks out and everything else is right, or one single diamond is a quarter turn off, look at the other pieces once more. Turning alone can't do that. If it really is only that one, somebody took the puzzle apart and put it together the wrong way.</p>
+    </section>
+
+    <section aria-labelledby="scan">
+      <div data-scene="scan">
+        <h2 id="scan">Or scan it</h2>
+        <p>Most cube scanners look for six flat sides with nine stickers each, and a Mastermorphix has neither. The app on this site was made for this shape. It looks for the six diamonds.</p>
+        <p>You take six photos, one straight at each diamond. After each photo you compare what the app saw with your puzzle, and you can correct a piece by tapping it. Then the app shows the solution one turn at a time.</p>
+        <p>It is free, there is no account, and the photos stay on your device. It runs in the browser on a phone or a computer, and there is an <a href="https://github.com/Zidan15/megamorphic-cube-solver/releases/latest">Android app</a> too.</p>
+        <p><a class="go" href="../">Scan your puzzle</a></p>
+      </div>
+      <div class="shots">
+        <figure><img src="app-hold.webp" width="468" height="944" alt="The app shows how to hold the puzzle: red and green diamond on top, red and blue diamond facing you" loading="lazy"><figcaption>First it shows you how to hold the puzzle.</figcaption></figure>
+        <figure><img src="app-turn.webp" width="468" height="944" alt="The app at step 2 of 21: an arrow on the front side and the words Turn it clockwise, like steering right" loading="lazy"><figcaption>Then every turn gets an arrow and a sentence.</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <h3>Is it harder than a 3x3 cube?</h3>
+      <p>A little. The turns are the same, but the puzzle changes its shape while you turn it, so it takes longer to see where a piece belongs. The stuck cases are also new if you only know the cube.</p>
+      <h3>What else is it called?</h3>
+      <p>Master Pyramorphix. The Pyramorphix is the smaller 2x2 version and the Megamorphix is the bigger 4x4 one. This guide and the app are only for the 3x3 version.</p>
+      <h3>Is it a Pyraminx?</h3>
+      <p>No. Both have four sides, but a Pyraminx turns around its corners and a Mastermorphix turns around the middle of its edges. The steps on this page don't work on a Pyraminx.</p>
+      <h3>How many turns does it take?</h3>
+      <p>In a test with 1000 random scrambles the app needed 17 to 24 turns, and 22 in the middle case. By hand, with the steps on this page, it is about 180.</p>
+      <h3>Which colours does the app know?</h3>
+      <p>Yellow, red, blue and green. The puzzle is sold in two versions that mirror each other, and the app asks which one you have. If two of the colours look alike to you, the app can put letters on them.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Cube Solver is free and open source. <a href="https://github.com/Zidan15/megamorphic-cube-solver">The code is on GitHub.</a></p>
+  </footer>
+
+  <aside class="stage" aria-label="3D puzzle">
+    <img class="poster" src="puzzle.webp" width="1148" height="1008" alt="A solved Mastermorphix: a rounded shape with four corners, with red, green and blue sides in view" fetchpriority="high">
+  </aside>
+</body>
+</html>

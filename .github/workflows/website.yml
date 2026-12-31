@@ -1,0 +1,45 @@
+# Puts the website on GitHub Pages: the app for the browser, and the guide.
+# Runs for every release tag, when something in web/ changes on main, and by hand.
+# A website built from main also contains the app code that is on main at that moment.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    # Only counts for main. GitHub ignores paths when a tag is pushed.
+    paths: ["web/**", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One after the other, so that an older build never replaces a newer one.
+concurrency: { group: pages, cancel-in-progress: false }
+
+env:
+  FLUTTER_VERSION: 3.41.0
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      # main can be newer than the last release, so the app has to pass its tests first.
+      # Without the speed test: a slow machine would hold back the website. build.yml still runs it.
+      - run: flutter test --name '^(?!warmUp is fast)'
+      - run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: build/web }
+
+  pages:
+    if: github.ref_type == 'tag' || github.ref_name == 'main'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
