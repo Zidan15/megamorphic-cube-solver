@@ -13,9 +13,9 @@ library;
 
 import 'dart:typed_data';
 
-import 'color_classifier.dart';
-import 'homography.dart';
-import 'scan_image.dart';
+import 'package:megamorphic_cube_solver/scanner/color_classifier.dart';
+import 'package:megamorphic_cube_solver/scanner/homography.dart';
+import 'package:megamorphic_cube_solver/scanner/scan_image.dart';
 
 class SideReading {
   /// 36 PHYSICAL colour ids (cell * 4 + triangle), -1 = unknown.

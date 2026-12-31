@@ -132,7 +132,9 @@ class _SolveScreenState extends State<SolveScreen>
       _buildStates();
       _index = 0;
       _returnTo = null;
+      _swinging = false;
       _intro = _total > 0;
+      _celebrate.value = _total == 0 ? 1 : 0;
     }
   }
 

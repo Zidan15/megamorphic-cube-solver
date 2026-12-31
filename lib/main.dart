@@ -15,7 +15,7 @@ import 'ui/settings.dart';
 import 'visualizer/morphix_painter.dart';
 
 /// Shown in Settings; the same as the version in pubspec.yaml.
-const String appVersion = '1.7.5';
+const String appVersion = '1.7.6';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

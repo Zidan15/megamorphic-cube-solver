@@ -2,7 +2,7 @@ name: megamorphic_cube_solver
 description: "Scans and solves the Megamorphic (Mastermorphix) cube."
 publish_to: 'none'
 
-version: 1.7.5+12
+version: 1.7.6+13
 
 environment:
   sdk: ^3.11.0

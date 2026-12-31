@@ -429,6 +429,22 @@ void main() {
     expect(stMany.unscannedSlots, hasLength(26));
   });
 
+  testWidgets('"I checked them all" does not ask for a few unscanned pieces',
+      (tester) async {
+    final stickers = List.of(sampleScrambleState().stickers);
+    for (var s = 0; s < 6; s++) {
+      for (final i in AssignmentSlots.stickerIndices[s]) {
+        stickers[i] = -1;
+      }
+    }
+    final st = await pumpEditor(tester, stickers, []);
+    expect(st.unscannedSlots, hasLength(6));
+    await tester.tap(find.byKey(const ValueKey('check-all')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('check-all-dialog')), findsNothing);
+    expect(st.unscannedSlots, isEmpty);
+  });
+
   testWidgets('unsure pieces stay please-check but do not block Solve',
       (tester) async {
     final solved = <MorphixState>[];

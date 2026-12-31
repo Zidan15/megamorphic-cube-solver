@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:megamorphic_cube_solver/scanner/homography.dart';
 import 'package:megamorphic_cube_solver/scanner/scan_image.dart';
-import 'package:megamorphic_cube_solver/scanner/side_reader.dart';
+import 'side_reader.dart';
 
 void main() {
   const unit = [P2(0, 0), P2(1, 0), P2(1, 1), P2(0, 1)];

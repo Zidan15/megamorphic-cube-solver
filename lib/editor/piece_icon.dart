@@ -39,7 +39,10 @@ class PieceIcon extends StatelessWidget {
 }
 
 class PieceIconPainter extends CustomPainter {
-  PieceIconPainter(this.pieceId, this.rot, this.camera) : super(repaint: camera);
+  PieceIconPainter(this.pieceId, this.rot, this.camera)
+      : super(
+            repaint:
+                Listenable.merge([camera, colourLetters, currentScheme]));
 
   final int pieceId;
   final Mat3 rot;

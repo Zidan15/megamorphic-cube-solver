@@ -6,7 +6,7 @@
 //
 //   flutter test test/scanner/recognition_accuracy_test.dart
 //   ... --dart-define=SAVE_SYNTH=true   also writes 12 photos + truth JSON
-//       to D:\orca\emulator-rig\photos\synthetic
+//       to build/synthetic_photos
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -22,7 +22,7 @@ import 'package:megamorphic_cube_solver/scanner/homography.dart';
 import 'package:megamorphic_cube_solver/scanner/puzzle_detector.dart';
 import 'package:megamorphic_cube_solver/scanner/recognition.dart';
 import 'package:megamorphic_cube_solver/scanner/scan_geometry.dart';
-import 'package:megamorphic_cube_solver/scanner/side_reader.dart';
+import 'side_reader.dart';
 import 'package:megamorphic_cube_solver/scanner/view_map.dart';
 
 import 'synthetic_photos.dart';
@@ -84,7 +84,7 @@ void main() {
   testWidgets('recognition accuracy on realistic renders', (tester) async {
     final st = _Stats();
     final rng = Random(20261218);
-    final saveDir = Directory(r'D:\orca\emulator-rig\photos\synthetic');
+    final saveDir = Directory('build/synthetic_photos');
     final manifest = <Map<String, Object?>>[];
     await tester.runAsync(() async {
       for (var n = 0; n < _scrambles; n++) {

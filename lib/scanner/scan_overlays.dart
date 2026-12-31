@@ -243,8 +243,15 @@ class _QuadEditorState extends State<QuadEditor> {
           widget.onChanged(_quad);
         },
         onPanEnd: (_) {
-          if (_active != null) widget.onChangeEnd?.call(_quad);
-          setState(() => _active = null);
+          if (_active == null) return;
+          // A crossed or dented outline can't be read: go back to the last
+          // good one instead of showing corners that are not used.
+          final ok = _quad.isConvex;
+          setState(() {
+            _active = null;
+            if (!ok) _quad = widget.quad;
+          });
+          if (ok) widget.onChangeEnd?.call(_quad);
         },
         child: Stack(children: [
           Positioned.fill(

@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../engine/geometry.dart';
 import '../engine/move_language.dart';
+import '../ui/diamond_painter.dart';
 import '../ui/puzzle_palette.dart';
-import '../ui/settings.dart';
 
 /// Camera angles (yaw, pitch) of the canonical hold: Front diamond facing
 /// the viewer, Up diamond on top, seen slightly from above.
@@ -56,39 +56,12 @@ class DiamondSwatch extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _DiamondPainter(
+        painter: DiamondPainter(
           physicalColour(cols[0]),
           physicalColour(cols[1]),
+          outlined: true,
         ),
       ),
     );
   }
 }
-
-class _DiamondPainter extends CustomPainter {
-  _DiamondPainter(this.a, this.b);
-  final Color a, b;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    final top = Offset(s.width / 2, 0), bottom = Offset(s.width / 2, s.height);
-    final left = Offset(0, s.height / 2), right = Offset(s.width, s.height / 2);
-    canvas.drawPath(
-        Path()..addPolygon([top, left, bottom], true), Paint()..color = a);
-    canvas.drawPath(
-        Path()..addPolygon([top, right, bottom], true), Paint()..color = b);
-    drawColourLetter(canvas, Offset(s.width * 0.3, s.height / 2), s.width * 0.42, a);
-    drawColourLetter(canvas, Offset(s.width * 0.7, s.height / 2), s.width * 0.42, b);
-    canvas.drawPath(
-      Path()..addPolygon([top, right, bottom, left], true),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = const Color(0xCC000000),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_DiamondPainter old) => old.a != a || old.b != b;
-}
-

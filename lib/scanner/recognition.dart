@@ -696,6 +696,7 @@ const double kFitWeight =
 List<PlacedView> resolveRotations(List<PlacedView> views,
     {ColourScheme scheme = ColourScheme.standard, Set<Side> locked = const {}}) {
   final n = views.length;
+  assert(n <= 6, 'one view per side');
   if (n == 0) return const [];
   final choices = [
     for (final v in views)

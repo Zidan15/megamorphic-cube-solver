@@ -63,14 +63,17 @@ class SolverService {
         starting.complete(msg);
       } else if (msg == null) {
         _workerGone(receive); // the isolate's exit message
-      } else if (msg is List && msg.length == 3) {
+      } else if (msg is List && msg.length == 4) {
         final c = _pending.remove(msg[0] as int);
         if (c == null) return;
         final res = msg[1];
         if (res is SolveResult) {
           c.complete(res);
         } else {
-          c.completeError(ArgumentError(msg[2] ?? 'Solver failed'));
+          // Only an ArgumentError carries a message written for the user.
+          final text = msg[2] as String;
+          c.completeError(
+              msg[3] as bool ? ArgumentError(text) : StateError(text));
         }
       }
     });
@@ -116,10 +119,10 @@ class SolverService {
       final id = (msg as List)[0] as int;
       final state = msg[1] as MorphixState;
       try {
-        reply.send([id, MorphixSolver.solve(state), null]);
+        reply.send([id, MorphixSolver.solve(state), null, false]);
       } catch (e) {
-        final text = e is ArgumentError ? '${e.message}' : '$e';
-        reply.send([id, null, text]);
+        final forUser = e is ArgumentError;
+        reply.send([id, null, forUser ? '${e.message}' : '$e', forUser]);
       }
     });
   }

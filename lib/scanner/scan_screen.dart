@@ -15,6 +15,7 @@ import '../engine/assignment.dart';
 import '../engine/colour_scheme.dart';
 import '../engine/geometry.dart';
 import '../engine/morphix_state.dart';
+import '../ui/diamond_painter.dart';
 import '../ui/puzzle_palette.dart';
 import '../ui/settings.dart';
 import '../visualizer/morphix_painter.dart' show MorphixCamera;
@@ -203,6 +204,7 @@ class ScanScreen extends StatefulWidget {
   static const Key adjustKey = Key('scan-adjust');
 
   /// Test hook: replaces the gallery picker (returns encoded image bytes).
+  @visibleForTesting
   static Future<Uint8List?> Function()? debugPickImage;
 
   @override
@@ -599,16 +601,37 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     return ScanImage.fromSource(src, rotation: _rotation, maxSide: 720);
   }
 
+  /// Longest side a photo is opened at: twice the 720 the scan uses. A
+  /// 50 megapixel photo at full size would need about 200 MB.
+  static const int _maxPhotoSide = 1440;
+
   static Future<ScanImage?> _decode(Uint8List bytes) async {
-    final codec = await ui.instantiateImageCodec(bytes);
-    final frame = await codec.getNextFrame();
-    final image = frame.image;
-    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final w = image.width, h = image.height;
-    image.dispose();
-    codec.dispose();
-    if (data == null) return null;
-    return ScanImage.fromRgba(data.buffer.asUint8List(), w, h, maxSide: 720);
+    final codec = await ui.instantiateImageCodecWithSize(
+      await ui.ImmutableBuffer.fromUint8List(bytes),
+      // Only one side is given, so the other keeps the photo's shape.
+      getTargetSize: (w, h) => w <= _maxPhotoSide && h <= _maxPhotoSide
+          ? const ui.TargetImageSize()
+          : w >= h
+          ? const ui.TargetImageSize(width: _maxPhotoSide)
+          : const ui.TargetImageSize(height: _maxPhotoSide),
+    );
+    try {
+      final image = (await codec.getNextFrame()).image;
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        if (data == null) return null;
+        return ScanImage.fromRgba(
+          data.buffer.asUint8List(),
+          image.width,
+          image.height,
+          maxSide: 720,
+        );
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      codec.dispose();
+    }
   }
 
   Future<void> _capture() async {
@@ -654,8 +677,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           source: source,
           requestFullMetadata: false,
           // Full-size phone photos are too heavy for a browser page.
-          maxWidth: kIsWeb ? 1600 : null,
-          maxHeight: kIsWeb ? 1600 : null,
+          maxWidth: kIsWeb ? 1440 : null,
+          maxHeight: kIsWeb ? 1440 : null,
         );
         bytes = await file?.readAsBytes();
       }
@@ -1006,7 +1029,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       _guess = null;
       _reading = false;
       _adjusting = false;
-    _pointOut = false;
+      _pointOut = false;
+      _lastSaved = null;
       _phase = _Phase.live;
       _current = kScanOrder.first;
       _live = null;
@@ -1155,8 +1179,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     final side0 = shot.side;
     final sides = [
       side0,
-      // Only when the colours alone could not tell.
-      if (!shot.confirmed && !idSure)
+      // Only when the colours alone could not tell. A piece the user already
+      // corrected belongs to the side on screen, so that side stays.
+      if (!shot.confirmed && !idSure && shot.fixes.isEmpty)
         for (final s in shot.reading.rankedSides().take(3))
           if (s != side0) s,
     ];
@@ -1208,7 +1233,6 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (switchSide) {
         // Show the best-aligned candidate for preview, without forging
         // certainty: idSure stays false so the user is still asked.
-        shot.fixes.clear();
         shot.side = fit.side;
       }
       shot.model = _ReviewModel(
@@ -2319,37 +2343,11 @@ class _DiamondDot extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _DiamondPainter(
+        painter: DiamondPainter(
           physicalColour(cols[0]),
           physicalColour(cols[1]),
         ),
       ),
     );
   }
-}
-
-class _DiamondPainter extends CustomPainter {
-  final Color a, b;
-  _DiamondPainter(this.a, this.b);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final top = Offset(w / 2, 0), right = Offset(w, h / 2);
-    final bottom = Offset(w / 2, h), left = Offset(0, h / 2);
-    // Split along the vertical diagonal, like the real centre piece.
-    canvas.drawPath(
-      Path()..addPolygon([top, bottom, left], true),
-      Paint()..color = a,
-    );
-    canvas.drawPath(
-      Path()..addPolygon([top, right, bottom], true),
-      Paint()..color = b,
-    );
-    drawColourLetter(canvas, Offset(w * 0.3, h / 2), w * 0.44, a);
-    drawColourLetter(canvas, Offset(w * 0.7, h / 2), w * 0.44, b);
-  }
-
-  @override
-  bool shouldRepaint(_DiamondPainter old) => old.a != a || old.b != b;
 }

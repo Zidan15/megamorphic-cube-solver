@@ -3,7 +3,7 @@ import 'package:megamorphic_cube_solver/engine/geometry.dart';
 import 'package:megamorphic_cube_solver/engine/scramble.dart';
 import 'package:megamorphic_cube_solver/scanner/homography.dart';
 import 'package:megamorphic_cube_solver/scanner/scan_image.dart';
-import 'package:megamorphic_cube_solver/scanner/side_reader.dart';
+import 'side_reader.dart';
 
 import 'scan_test_utils.dart';
 
