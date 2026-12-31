@@ -1,0 +1,88 @@
+# Push a tag such as v1.7.5 to publish the app: an Android and an iPhone file on
+# the Releases page, and the browser version on GitHub Pages.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.41.0
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      # Every release needs the same key, or phones refuse to update the app.
+      - name: Get the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PROPERTIES secrets first."; exit 1
+            fi
+            echo "No signing key: this build is only a test."; exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > android/app/release.jks
+          echo "$PROPERTIES" > android/key.properties
+      - run: flutter build apk --release
+      - run: mv build/app/outputs/flutter-apk/app-release.apk cube-solver-android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: cube-solver-android.apk }
+
+  # Not signed: each person signs it with their own Apple ID while installing.
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter build ios --release --no-codesign
+      - run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry cube-solver-iphone.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone, path: cube-solver-iphone.ipa }
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: build/web }
+
+  pages:
+    if: github.ref_type == 'tag'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [android, iphone]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" cube-solver-android.apk cube-solver-iphone.ipa --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

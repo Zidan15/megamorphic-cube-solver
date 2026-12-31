@@ -1,0 +1,95 @@
+# Megamorphic Cube Solver
+
+Scan a Mastermorphix (also sold as the "megamorphic cube") with your phone and
+follow the animated turns until it is solved. You don't need to know how to solve a cube.
+
+No puzzle at hand? Tap "See an example solve" on the first screen.
+
+<p>
+  <img src="docs/images/home.png" width="190" alt="First screen">
+  <img src="docs/images/hold.png" width="190" alt="How to hold the puzzle">
+  <img src="docs/images/turn.png" width="190" alt="One turn: turn the front clockwise">
+  <img src="docs/images/pieces.png" width="190" alt="Setting pieces by hand in 3D">
+</p>
+
+## Get it
+
+- Browser, on any phone or computer: https://zidan15.github.io/megamorphic-cube-solver/
+  Nothing to install. You take the photos with your normal camera app.
+- Android: download `cube-solver-android.apk` from
+  [Releases](https://github.com/Zidan15/megamorphic-cube-solver/releases/latest) and open it.
+  Android asks once if your browser may install apps.
+- iPhone: use the browser version. In Safari, tap Share, then "Add to Home Screen", and it
+  opens like an app.
+
+There is no App Store version. If you want the real iPhone app, `cube-solver-iphone.ipa` is on
+the Releases page. You install it from a computer with [Sideloadly](https://sideloadly.io) or
+[AltStore](https://altstore.io) and your own free Apple ID, and it has to be renewed every 7 days.
+
+## What it does
+
+1. Scan it: one photo for each of the 6 two-colour diamonds. On Android the
+   photo takes itself when the diamond is in the outline; you can also import
+   photos. After each photo you compare what the app saw with your puzzle.
+2. Check the result: turn the 3D model and tap any piece that is different. The app
+   tells you when a puzzle cannot exist and which pieces to look at.
+3. Solve it: each step shows the side to turn, an arrow, and a plain sentence.
+
+The app names the pieces like this: 4 tips (the pointy corners), 6 two-colour
+diamonds, 4 face centres (small triangles) and 12 wedges around those. Every
+turn spins around a diamond.
+
+Everything runs on your device. There is no account, and your photos stay with you.
+
+## Which puzzles work
+
+The stickerless 4-colour Mastermorphix: yellow, red, blue and green. It is sold
+in two mirror-image colourings, and the app asks which one you have. Other colour
+sets are not supported. If two of the colours look alike to you, switch on
+"Letters on the colours" in Settings.
+
+## For a good scan
+
+- Use bright, even light and avoid strong reflections.
+- Fill most of the outline with the puzzle.
+- The colours are tuned to the common glossy version: yellow, pinkish red, light
+  blue and lime green. Darker shades can be read wrongly, so check the result.
+
+## Where it runs
+
+| | State |
+|---|---|
+| Android 7.0 or newer | Works, tested on a real phone |
+| Web browser | Works with photos instead of the live camera |
+| iPhone and iPad app | Runs in the iPhone simulator. Not tried on a real iPhone yet |
+
+## Build it
+
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.41 or newer.
+
+```sh
+flutter pub get
+flutter test
+flutter build apk --release   # Android
+flutter build web --release   # web, output in build/web
+flutter build ios             # iPhone, needs a Mac with Xcode
+```
+
+To open the web build, serve it: `python -m http.server 8000 --directory build/web`,
+then go to http://localhost:8000. Opening `index.html` directly does not work.
+
+Without `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`) the Android release is signed with your local debug key. That is
+fine for your own phone, not for sharing.
+
+## How it works
+
+- `lib/scanner/` finds the puzzle in a photo, reads the colours and lines up a 3D
+  model with the picture.
+- `lib/engine/` holds the puzzle and a Kociemba-style two-phase search that solves
+  what you can see on a Mastermorphix, including how the diamonds are turned.
+- `lib/visualizer/` draws the puzzle with `CustomPainter`, with no 3D library.
+- `lib/editor/` and `lib/solve/` are the "set up pieces" and "solve" screens.
+
+In code, moves use the usual cube letters: `U R F D L B`, `'` for
+counter-clockwise and `2` for a half turn.
