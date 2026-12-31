@@ -9,8 +9,10 @@ import '../engine/move.dart';
 import '../engine/move_language.dart';
 import '../ui/puzzle_palette.dart';
 import '../ui/settings.dart';
+import '../ui/side_scroll.dart';
 import '../visualizer/morphix_painter.dart';
 import 'solve_views.dart';
+import 'step_bar.dart';
 
 /// Step-by-step guided solve.
 ///
@@ -891,31 +893,25 @@ class _SolveScreenState extends State<SolveScreen>
                 child: content,
               ),
             ),
-            SizedBox(height: tight ? 8 : 12),
             AnimatedBuilder(
               animation: _anim,
               builder: (context, _) {
                 // Counts finished steps; it does not slide during a turn.
-                final v = _total == 0 ? 1.0 : _index / _total;
                 final stepLabel = _total == 0
                     ? 'Solved'
                     : _done
                         ? 'Step $_total of $_total'
                         : 'Step ${_focusStep + 1} of $_total';
-                return Semantics(
+                return StepBar(
+                  key: const ValueKey('solve-progress'),
+                  step: _index,
+                  total: _total,
                   label: stepLabel,
-                  excludeSemantics: true,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: v.clamp(0.0, 1.0),
-                      minHeight: 6,
-                    ),
-                  ),
+                  above: tight ? 8 : 12,
+                  onStep: _jumpTo,
                 );
               },
             ),
-            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -995,19 +991,22 @@ class _SolveScreenState extends State<SolveScreen>
             if (_total > 0)
               SizedBox(
                 height: 54,
-                child: ListView.builder(
+                child: SideScroll(
                   controller: _chipScroll,
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _total,
-                  itemExtent: _chipExtent,
-                  itemBuilder: (context, i) => _StepChip(
-                    key: ValueKey('solve-chip-$i'),
-                    step: i + 1,
-                    notation: widget.moves[i].notation,
-                    current: !_intro && move != null && i == focus,
-                    completed: i < focus,
-                    returnHere: i == _returnTo,
-                    onTap: () => _jumpTo(i),
+                  child: ListView.builder(
+                    controller: _chipScroll,
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _total,
+                    itemExtent: _chipExtent,
+                    itemBuilder: (context, i) => _StepChip(
+                      key: ValueKey('solve-chip-$i'),
+                      step: i + 1,
+                      notation: widget.moves[i].notation,
+                      current: !_intro && move != null && i == focus,
+                      completed: i < focus,
+                      returnHere: i == _returnTo,
+                      onTap: () => _jumpTo(i),
+                    ),
                   ),
                 ),
               ),

@@ -18,6 +18,7 @@ import '../engine/morphix_state.dart';
 import '../ui/diamond_painter.dart';
 import '../ui/puzzle_palette.dart';
 import '../ui/settings.dart';
+import '../ui/side_scroll.dart';
 import '../visualizer/morphix_painter.dart' show MorphixCamera;
 import 'color_classifier.dart';
 import 'homography.dart';
@@ -226,6 +227,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   /// The diamond saved just before, null after a skip or a jump.
   Side? _lastSaved;
+  final ScrollController _chipScroll = ScrollController();
 
   final Map<Side, _Shot> _shots = {};
   final Set<Side> _skipped = {};
@@ -275,6 +277,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _disposeCamera();
     _bannerTimer?.cancel();
+    _chipScroll.dispose();
     for (final s in _shots.values) {
       s.uiImage.dispose();
     }
@@ -1479,39 +1482,43 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Widget _diamondChips(ThemeData theme) {
     return SizedBox(
       height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        children: [
-          for (final s in kScanOrder)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                selected: s == _current,
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                avatar: _shots.containsKey(s)
-                    ? Icon(
-                        Icons.check_circle,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                      )
-                    : _skipped.contains(s)
-                    ? const Icon(Icons.redo, size: 18)
-                    : _DiamondDot(side: s),
-                label: Text(
-                  diamondName(s, _scheme),
-                  semanticsLabel: diamondName(s, _scheme) +
-                      (_shots.containsKey(s)
-                          ? ', saved'
-                          : _skipped.contains(s)
-                          ? ', skipped'
-                          : ''),
+      child: SideScroll(
+        controller: _chipScroll,
+        child: ListView(
+          controller: _chipScroll,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          children: [
+            for (final s in kScanOrder)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  selected: s == _current,
+                  showCheckmark: false,
+                  visualDensity: VisualDensity.compact,
+                  avatar: _shots.containsKey(s)
+                      ? Icon(
+                          Icons.check_circle,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        )
+                      : _skipped.contains(s)
+                      ? const Icon(Icons.redo, size: 18)
+                      : _DiamondDot(side: s),
+                  label: Text(
+                    diamondName(s, _scheme),
+                    semanticsLabel: diamondName(s, _scheme) +
+                        (_shots.containsKey(s)
+                            ? ', saved'
+                            : _skipped.contains(s)
+                            ? ', skipped'
+                            : ''),
+                  ),
+                  onSelected: (_) => _selectSide(s),
                 ),
-                onSelected: (_) => _selectSide(s),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

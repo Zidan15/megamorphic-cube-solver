@@ -1048,12 +1048,14 @@ class MorphixPainter extends CustomPainter {
       ..color = arrowColor.withValues(alpha: alpha);
 
     Path head(double phi) {
-      final radial = u * math.cos(phi) + v * math.sin(phi);
-      final tangent = (u * -math.sin(phi) + v * math.cos(phi)) * dir;
-      final base = at(phi);
-      final tip = base + tangent * headLen;
-      final b0 = base + radial * 0.32 - tangent * 0.05;
-      final b1 = base - radial * 0.32 - tangent * 0.05;
+      // Both the tip and the middle of the back sit on the curved line, so
+      // the line runs through the centre of the head.
+      final back = at(phi);
+      final tip = at(phi + dir * headLen / r);
+      final along = (tip - back).normalized;
+      final across = n.cross(along) * 0.34;
+      final b0 = back + across;
+      final b1 = back - across;
       return _path([
         project(_ap(view, tip)),
         project(_ap(view, b0)),
