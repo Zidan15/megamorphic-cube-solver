@@ -93,3 +93,7 @@ fine for your own phone, not for sharing.
 
 In code, moves use the usual cube letters: `U R F D L B`, `'` for
 counter-clockwise and `2` for a half turn.
+
+## Licence
+
+[MIT](LICENSE)
