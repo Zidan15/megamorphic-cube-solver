@@ -22,9 +22,21 @@ No puzzle at hand? Tap "See an example solve" on the first screen.
 - iPhone: use the browser version. In Safari, tap Share, then "Add to Home Screen", and it
   opens like an app.
 
-There is no App Store version. If you want the real iPhone app, `cube-solver-iphone.ipa` is on
-the Releases page. You install it from a computer with [Sideloadly](https://sideloadly.io) or
-[AltStore](https://altstore.io) and your own free Apple ID, and it has to be renewed every 7 days.
+<details>
+<summary>Installing the real iPhone app (most people don't need this)</summary>
+
+There is no App Store version, so you install the file yourself. You need a computer, a cable and
+an Apple ID. The one you already use on your iPhone works, and it costs nothing.
+
+1. On the computer, install [Sideloadly](https://sideloadly.io) and download
+   `cube-solver-iphone.ipa` from the Releases page.
+2. Connect the iPhone, drag the file into Sideloadly, enter your Apple ID and press Start.
+3. On the iPhone, open Settings > General > VPN & Device Management and trust your Apple ID.
+   On iOS 16 or newer, also switch on Settings > Privacy & Security > Developer Mode.
+
+With a free Apple ID, Apple lets the app run for 7 days. After that, do step 2 again.
+
+</details>
 
 ## What it does
 
