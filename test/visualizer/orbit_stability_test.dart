@@ -35,7 +35,9 @@ Future<Uint8List> _render(
   ).paint(canvas, const Size(_size + 0.0, _size + 0.0));
   final img = await rec.endRecording().toImage(_size, _size);
   cam.dispose();
-  return (await img.toByteData())!.buffer.asUint8List();
+  final data = await img.toByteData();
+  img.dispose();
+  return data!.buffer.asUint8List();
 }
 
 /// Pixels inside large changed areas (a 5x5 neighbourhood entirely

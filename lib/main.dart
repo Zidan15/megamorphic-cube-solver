@@ -46,6 +46,9 @@ class MegamorphicApp extends StatelessWidget {
 
 /// Solves [state] with a progress dialog, then opens the guided solve screen.
 Future<void> solveAndShow(BuildContext context, MorphixState state) async {
+  // A second tap while it is still working would open everything twice.
+  if (_solving) return;
+  _solving = true;
   final nav = Navigator.of(context);
   final messenger = ScaffoldMessenger.of(context);
   showDialog<void>(
@@ -67,7 +70,7 @@ Future<void> solveAndShow(BuildContext context, MorphixState state) async {
   try {
     final result = await SolverService.instance.solve(state);
     nav.pop();
-    waiting = false;
+    waiting = _solving = false;
     if (result.moves.isEmpty) {
       messenger.showSnackBar(
           const SnackBar(content: Text('This puzzle is already solved.')));
@@ -80,8 +83,12 @@ Future<void> solveAndShow(BuildContext context, MorphixState state) async {
     if (waiting) nav.pop();
     messenger.showSnackBar(SnackBar(
         content: Text(e is ArgumentError ? '${e.message}' : 'That didn\'t work. Please try again.')));
+  } finally {
+    _solving = false;
   }
 }
+
+bool _solving = false;
 
 /// Asks for the puzzle's mirror layout the first time (needed for colour
 /// names). The answer is kept, and Settings can change it.

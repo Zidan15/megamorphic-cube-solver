@@ -64,11 +64,10 @@ class PuzzleDetection {
       );
 }
 
-/// How strongly the puzzle-coloured pixels in [img] touch the photo borders
+/// How strongly the puzzle-coloured pixels in [mask] touch the photo borders
 /// (used to catch cropped or zoomed-in shots even after morphological erosion).
-({double borderShare, int sidesTouching}) maskBorderTouch(ScanImage img) {
-  final mask = puzzleMask(img);
-  final w = img.width, h = img.height;
+({double borderShare, int sidesTouching}) maskBorderTouch(
+    Uint8List mask, int w, int h) {
   var top = 0, bot = 0, left = 0, right = 0, total = 0;
   for (var y = 0; y < h; y++) {
     final row = y * w;

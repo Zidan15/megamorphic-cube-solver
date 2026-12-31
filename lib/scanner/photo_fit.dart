@@ -554,7 +554,8 @@ PhotoQuality assessPhotoQuality(
   required bool identifySure,
   ColourScheme scheme = ColourScheme.standard,
 }) {
-  final bt = maskBorderTouch(img);
+  final mask = puzzleMask(img);
+  final bt = maskBorderTouch(mask, img.width, img.height);
   final pair = centerPhysical(side, scheme);
   final vf = reading.fit(side, quarter);
 
@@ -636,7 +637,6 @@ PhotoQuality assessPhotoQuality(
     }
   });
 
-  final mask = puzzleMask(img);
   var qx0 = double.infinity, qy0 = double.infinity;
   var qx1 = -double.infinity, qy1 = -double.infinity;
   for (final c in detQuad.corners) {

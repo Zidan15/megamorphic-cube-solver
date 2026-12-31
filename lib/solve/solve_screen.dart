@@ -281,6 +281,8 @@ class _SolveScreenState extends State<SolveScreen>
       _animDir = 0;
       _anim.value = 0;
     });
+    // The last turn was skipped: celebrate all the same.
+    if (_done) unawaited(_afterStep());
   }
 
   void _startTurn(int dir) {
@@ -422,6 +424,7 @@ class _SolveScreenState extends State<SolveScreen>
   void _showHold() {
     _stopPlaying();
     _finishAnimation();
+    if (_done) return;
     _gen++;
     setState(() => _intro = true);
     _camTo(holdView);
@@ -518,7 +521,7 @@ class _SolveScreenState extends State<SolveScreen>
             key: const ValueKey('solve-hold'),
             icon: const Icon(Icons.back_hand_outlined, size: 18),
             label: const Text('How to hold'),
-            onPressed: _total == 0 ? null : _showHold,
+            onPressed: _done ? null : _showHold,
           ),
           const SizedBox(width: 4),
         ],

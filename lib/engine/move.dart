@@ -27,6 +27,7 @@ class Move {
 
   static Move parse(String token) {
     final t = token.trim();
+    if (t.isEmpty) throw const FormatException('Bad move: nothing there');
     final side = Side.values.firstWhere((s) => s.name == t[0],
         orElse: () => throw FormatException('Bad move: $token'));
     if (t.length == 1) return Move(side, 1);

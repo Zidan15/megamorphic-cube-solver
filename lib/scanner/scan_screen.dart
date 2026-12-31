@@ -402,7 +402,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       }
       _controller = controller;
       _torch = false;
-      if (_phase == _Phase.live) await _startStream();
+      if (_phase == _Phase.live && !_showIntro) await _startStream();
       if (stale()) {
         if (_controller == controller) {
           _controller = null;
@@ -551,14 +551,33 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// The camera rests while the help covers it.
+  Future<void> _openHelp() async {
+    setState(() => _showIntro = true);
+    await _stopStream();
+    // Closed again before the camera had stopped.
+    if (mounted && !_showIntro && _phase == _Phase.live) await _startStream();
+  }
+
+  void _closeHelp() {
+    setState(() => _showIntro = false);
+    if (_phase != _Phase.live) return;
+    if (_controller != null) {
+      _startStream();
+    } else if (_status != _CamStatus.denied &&
+        _status != _CamStatus.permanentlyDenied) {
+      _initCamera();
+    }
+  }
+
   Future<void> _toggleTorch() async {
     final c = _controller;
     if (c == null) return;
     try {
       await c.setFlashMode(_torch ? FlashMode.off : FlashMode.torch);
-      setState(() => _torch = !_torch);
-    } catch (_) {
-      _say('This camera has no torch.');
+      if (mounted) setState(() => _torch = !_torch);
+    } on CameraException {
+      if (mounted) _say('This camera has no torch.');
     }
   }
 
@@ -583,10 +602,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       try {
         await _stopStream();
         final file = await c.takePicture();
-        final bytes = await file.readAsBytes();
+        final Uint8List bytes;
         try {
-          await File(file.path).delete();
-        } catch (_) {}
+          bytes = await file.readAsBytes();
+        } finally {
+          try {
+            await File(file.path).delete();
+          } catch (_) {}
+        }
         final img = await _decode(bytes);
         // If the JPEG's orientation does not match the upright stream (EXIF
         // not applied), prefer the streamed frame.
@@ -760,7 +783,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Future<ViewReading> _read(ScanImage img, Quad quad, bool asGuided) async {
     try {
       return await compute(_readView, (img, quad, _scheme, asGuided));
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Reading in the background failed: $e');
       return ViewReading.read(
         img,
         quad,
@@ -1072,7 +1096,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       final views = [for (final s in shots) PlacedView(s.reading, s.side, 0)];
       final locked = {
         for (var i = 0; i < shots.length; i++)
-          if (shots[i].confirmed) i,
+          // A corrected photo stays on its side, or the correction is lost.
+          if (shots[i].confirmed || shots[i].fixes.isNotEmpty) i,
       };
       final placed = resolvePlacement(views, scheme: _scheme, locked: locked);
       phys.setAll(0, assembleStickers(placed, scheme: _scheme));
@@ -1201,13 +1226,20 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       idSure,
       _scheme,
     );
+    // Changed, or taken again, in the meantime.
+    bool gone() =>
+        !mounted ||
+        shot.model != model ||
+        shot.side != side0 ||
+        (_pending != shot && !_shots.containsValue(shot));
     (FitResult, PhotoQuality) res;
     try {
       res = await compute(_fitAndAssess, args);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Lining up in the background failed: $e');
       res = _fitAndAssess(args);
     }
-    if (!mounted || shot.model != model || shot.side != side0) return;
+    if (gone()) return;
     final (fit, fitQuality) = res;
     final switchSide =
         fit.side != side0 && !fitQuality.doesNotLineUp && fit.diamondMatches;
@@ -1225,10 +1257,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       );
       try {
         (chosen, quality) = await compute(_fitAndAssess, fallbackArgs);
-      } catch (_) {
+      } catch (e) {
+        debugPrint('Lining up in the background failed: $e');
         (chosen, quality) = _fitAndAssess(fallbackArgs);
       }
-      if (!mounted || shot.model != model || shot.side != side0) return;
+      if (gone()) return;
     }
     ScanScreen.debugLastMatch = chosen.score;
     final g = switchSide ? guesses[fit.index] : model;
@@ -1343,25 +1376,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         canPop: !ScanOnboarding.seen,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          setState(() => _showIntro = false);
-          if (_phase == _Phase.live &&
-              _controller == null &&
-              _status != _CamStatus.denied &&
-              _status != _CamStatus.permanentlyDenied) {
-            _initCamera();
-          }
+          _closeHelp();
         },
         child: Scaffold(
           body: ScanOnboarding(
-            onDone: () {
-              setState(() => _showIntro = false);
-              if (_phase == _Phase.live &&
-                  _controller == null &&
-                  _status != _CamStatus.denied &&
-                  _status != _CamStatus.permanentlyDenied) {
-                _initCamera();
-              }
-            },
+            onDone: _closeHelp,
           ),
         ),
       );
@@ -1402,7 +1421,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           IconButton(
             key: ScanScreen.helpKey,
             tooltip: 'How scanning works',
-            onPressed: () => setState(() => _showIntro = true),
+            onPressed: _openHelp,
             icon: const Icon(Icons.help_outline),
           ),
           PopupMenuButton<String>(
