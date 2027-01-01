@@ -38,7 +38,7 @@ final _rows = <(String, int, String, bool Function(Eyes), bool Function(Eyes))>[
   ),
   (
     'middle-wedges', 1, //
-    'If its place is at the front left, do the mirror image:',
+    'You can also hold its place at the front left. Then do the mirror image:',
     (e) => e.colours('UF') == e.want('FL') && !e.home('FL') && _bottom(e),
     (e) => e.right('FL') && _bottom(e),
   ),

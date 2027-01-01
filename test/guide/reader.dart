@@ -378,7 +378,7 @@ class Reader {
       final colour = now.colours(any(good));
       says('Hold the puzzle so that its place is at the front right, then turn '
           'the top until the wedge is at the front:');
-      says('If its place is at the front left, do the mirror image:');
+      says('You can also hold its place at the front left. Then do the mirror image:');
       hold('its place is at the front', () => now.want(goal) == colour);
       top('the wedge at the front', (e) => e.colours('UF') == colour);
       row('middle-wedges', which);
