@@ -1,4 +1,4 @@
-# Push a tag such as v1.7.5 to publish the app: an Android and an iPhone file on
+# Push a tag such as v1.8.0 to publish the app: an Android and an iPhone file on
 # the Releases page. The same tag also starts website.yml for the browser version.
 name: Release
 

@@ -9,7 +9,7 @@
     <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
 
     <application
-        android:label="Megamorphic Cube Solver"
+        android:label="Mastermorphix Solver"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

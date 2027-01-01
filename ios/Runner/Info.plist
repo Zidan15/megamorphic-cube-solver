@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Megamorphic Cube Solver</string>
+	<string>Mastermorphix</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,9 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera reads the colours on each side of your cube. Photos stay on your phone.</string>
+	<string>The camera reads the colours on each side of your puzzle. Photos stay on your phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pick a photo of a cube side instead of using the camera. Photos stay on your phone.</string>
+	<string>Pick photos of your puzzle instead of using the camera. They stay on your phone.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

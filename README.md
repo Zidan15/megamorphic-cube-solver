@@ -2,7 +2,7 @@
 
 <img src="web/icons/Icon-192.png" width="88" alt="">
 
-# Mastermorphix solver
+# Mastermorphix Solver
 
 Scan the puzzle with your camera and follow the turns until it is solved.<br>
 You don't need to know how to solve a cube.
@@ -15,21 +15,19 @@ You don't need to know how to solve a cube.
 
 <br>
 
-<img src="docs/images/screens.webp" width="800" alt="Four screens of the app: the start, how to hold the puzzle, one turn with an arrow, and setting pieces by hand in 3D">
+<img src="docs/images/screens.webp" width="800" alt="Four screens of the app: the start, one turn with an arrow, setting pieces by hand in 3D, and the guide">
 
 </div>
 
 <br>
 
-Megamorphic Cube Solver is a free app for one puzzle, the Mastermorphix. It is also
-called Master Pyramorphix: a 3x3 cube in the shape of a rounded pyramid with four colours.
+Mastermorphix Solver is a free app for one puzzle: a 3x3 cube in the shape of a rounded
+pyramid with four colours. The puzzle is also called Master Pyramorphix. Before version 1.8.0
+the app was called Megamorphic Cube Solver.
 
-It scans the puzzle with the camera. Most other solver apps scan a normal cube, or want
-every piece entered by hand.
-
-If you would rather solve it yourself, read
-[How to solve a Mastermorphix](https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/).
-It shows every turn on a 3D puzzle, and what to do when two pieces look swapped.
+If you would rather solve it yourself, tap "How to solve it" in the app, or read
+[How to solve a Mastermorphix](https://zidan15.github.io/megamorphic-cube-solver/how-to-solve-a-mastermorphix/)
+on the website. Both show every turn on a 3D puzzle, and what to do when two pieces look swapped.
 
 ## Get it
 
@@ -66,7 +64,8 @@ With a free Apple ID, Apple lets the app run for 7 days. After that, do step 2 a
    tells you when a puzzle cannot exist and which pieces to look at.
 3. Solve it. Each step shows the side to turn, an arrow and a plain sentence.
 
-No puzzle at hand? Tap "See an example solve" on the first screen.
+No puzzle at hand? Tap "See an example solve" on the first screen. The guide in the app works
+without internet, and it shows your puzzle's own colours.
 
 The app names the pieces like this: 4 tips (the pointy corners), 6 two-colour
 diamonds, 4 face centres (small triangles) and 12 wedges around those. Every
@@ -118,7 +117,7 @@ Without `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`) the Android release is signed with your local debug key. That is
 fine for your own phone, not for sharing.
 
-A tag such as `v1.7.6` publishes the Android and iPhone files and the website. Changes
+A tag such as `v1.8.0` publishes the Android and iPhone files and the website. Changes
 in `web/` on `main` publish the website alone.
 
 ## How it works
@@ -130,9 +129,11 @@ in `web/` on `main` publish the website alone.
 - `lib/visualizer/` draws the puzzle with `CustomPainter`, with no 3D library.
 - `lib/editor/` and `lib/solve/` are the "set up pieces" and "solve" screens.
 - `web/how-to-solve-a-mastermorphix/` is the guide: plain HTML, CSS and JavaScript.
+- `lib/guide/` shows the same guide in the app. It reads the words and the turns from that
+  web page. The tests solve mixed-up puzzles by following only what the page says.
 
 In code, moves use the usual cube letters: `U R F D L B`, `'` for
-counter-clockwise and `2` for a half turn.
+counter-clockwise and `2` for a half turn. `M E S` are the slices in the middle.
 
 ## Licence
 

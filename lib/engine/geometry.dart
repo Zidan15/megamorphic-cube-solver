@@ -1,4 +1,4 @@
-/// Shared integer geometry for the Megamorphic Cube (Mastermorphix).
+/// Shared integer geometry for the Mastermorphix.
 ///
 /// The Mastermorphix is a 3x3x3 mechanism cut into a tetrahedral shape.
 /// Cube coordinates: x = Right(+)/Left(-), y = Up(+)/Down(-), z = Front(+)/Back(-).

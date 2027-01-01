@@ -1,8 +1,8 @@
 name: megamorphic_cube_solver
-description: "Scans and solves the Megamorphic (Mastermorphix) cube."
+description: "Scans a Mastermorphix, shows the turns that solve it, and teaches how."
 publish_to: 'none'
 
-version: 1.7.6+13
+version: 1.8.0+14
 
 environment:
   sdk: ^3.11.0

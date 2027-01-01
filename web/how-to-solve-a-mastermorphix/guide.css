@@ -189,6 +189,9 @@ footer { order: 3; }
 @media (min-width: 36rem) and (max-height: 30rem) { .stage { --below: 58px; } .note { bottom: auto; top: .5rem; min-height: 0; font-size: .9rem; } .note b { font-size: 1.05rem; } .tools { height: var(--below); padding-bottom: 4px; } }
 
 @media (max-width: 34rem) {
+  .bar { gap: .6rem; }
+  .home { gap: .5rem; font-size: .9rem; line-height: 1.2; }
+  .bar .go { padding-inline: .85rem; font-size: .9rem; }
   table { font-size: .95rem; }
   th, td { padding-right: .65rem; }
   tbody th { width: 5.9rem; vertical-align: top; }

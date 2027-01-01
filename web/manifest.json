@@ -1,11 +1,11 @@
 {
-    "name": "Megamorphic Cube Solver",
-    "short_name": "Cube Solver",
+    "name": "Mastermorphix Solver",
+    "short_name": "Mastermorphix",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#141A2A",
     "theme_color": "#141A2A",
-    "description": "Mastermorphix solver: scan the puzzle and follow the turns until it is solved.",
+    "description": "Scan your Mastermorphix and follow the turns until it is solved.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

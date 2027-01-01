@@ -85,7 +85,7 @@ class StickerIndex {
   }
 }
 
-/// Full physical state of a Megamorphic Cube (Mastermorphix).
+/// Full physical state of a Mastermorphix.
 ///
 /// Immutable; [apply] returns a new state.
 class MorphixState {

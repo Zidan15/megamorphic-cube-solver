@@ -16,8 +16,10 @@ import 'solve/solver_service.dart';
 import 'ui/settings.dart';
 import 'visualizer/morphix_painter.dart';
 
+const String appName = 'Mastermorphix Solver';
+
 /// Shown in Settings; the same as the version in pubspec.yaml.
-const String appVersion = '1.7.6';
+const String appVersion = '1.8.0';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +42,7 @@ class MegamorphicApp extends StatelessWidget {
       brightness: Brightness.dark,
     );
     return MaterialApp(
-      title: 'Megamorphic Cube Solver',
+      title: appName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: scheme, useMaterial3: true),
       home: const HomeScreen(),
@@ -196,7 +198,7 @@ class HomeScreen extends StatelessWidget {
         title: const FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text('Megamorphic Cube Solver'),
+          child: Text(appName),
         ),
         actions: [
           IconButton(
