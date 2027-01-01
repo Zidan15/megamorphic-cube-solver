@@ -108,6 +108,8 @@ void main() {
                 ? findsOneWidget
                 : findsNothing);
         if (i + 1 < guide.length) {
+          expect(_key('guide-onward').hitTestable(), findsOneWidget,
+              reason: 'the way on is in sight, $size, ${part.id}');
           await _tap(tester, _key('guide-onward'), wait: 50);
         }
       }
@@ -116,6 +118,22 @@ void main() {
       expect(find.text(guide[guide.length - 2].title), findsOneWidget);
       expect(tester.takeException(), isNull, reason: '$size, text $text');
     }
+  });
+
+  testWidgets('the puzzle gets smaller if all words fit in sight then',
+      (tester) async {
+    await _open(tester, 'start', size: const Size(412, 740));
+    double puzzle() => tester.getSize(find.byType(MorphixView)).height;
+    double hidden() => tester
+        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+        .controller!
+        .position
+        .maxScrollExtent;
+    final small = puzzle();
+    expect(hidden(), 0);
+    await _tap(tester, _key('guide-onward'));
+    expect(hidden(), greaterThan(0), reason: 'far too many words');
+    expect(puzzle(), greaterThan(small));
   });
 
   testWidgets('play shows the turns of a row, one after another',

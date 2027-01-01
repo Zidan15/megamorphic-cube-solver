@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../editor/piece_icon.dart';
 import '../engine/geometry.dart';
@@ -334,14 +335,22 @@ class _GuideScreenState extends State<GuideScreen>
               : LayoutBuilder(builder: (context, box) {
                   final sideways = box.maxWidth > box.maxHeight;
                   final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                  final plays = _here.blocks.any((b) => b is GuideRow);
                   final player = Column(children: [
                     Expanded(child: _viewer(context)),
-                    if (_here.blocks.any((b) => b is GuideRow)) _controls(),
+                    if (plays) _controls(),
                   ]);
                   final text = Material(
                     color: Theme.of(context).colorScheme.surface,
-                    child: _text(context),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Expanded(child: _text(context)), _onward()],
+                    ),
                   );
+                  // The puzzle gets this much, or less if all the words fit
+                  // in sight then.
+                  final puzzle = math.min(
+                      box.maxHeight * (big ? 0.42 : 0.46), box.maxWidth + 56);
                   return sideways
                       ? Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -354,13 +363,12 @@ class _GuideScreenState extends State<GuideScreen>
                           ],
                         )
                       : Column(children: [
-                          SizedBox(
-                            height: math.min(
-                                box.maxHeight * (big ? 0.42 : 0.5),
-                                box.maxWidth + 56),
-                            child: player,
+                          Expanded(child: player),
+                          _FitOrScroll(
+                            usual: box.maxHeight - puzzle,
+                            most: box.maxHeight * (plays ? 0.6 : 0.7),
+                            child: text,
                           ),
-                          Expanded(child: text),
                         ]);
                 }),
         ),
@@ -498,7 +506,7 @@ class _GuideScreenState extends State<GuideScreen>
     final text = SingleChildScrollView(
       key: ObjectKey(_scroll),
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -546,34 +554,6 @@ class _GuideScreenState extends State<GuideScreen>
                   ),
               },
             ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              if (_part > 0)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: IconButton.outlined(
-                    key: const ValueKey('guide-previous'),
-                    tooltip: 'Back: ${guide[_part - 1].title}',
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => _goTo(_part - 1),
-                  ),
-                ),
-              if (_part + 1 < guide.length)
-                Expanded(
-                  child: FilledButton(
-                    key: const ValueKey('guide-onward'),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50)),
-                    onPressed: () => _goTo(_part + 1),
-                    child: Text(
-                      'Next: ${guide[_part + 1].title}',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ],
       ),
     );
@@ -583,6 +563,52 @@ class _GuideScreenState extends State<GuideScreen>
         return false;
       },
       child: text,
+    );
+  }
+
+  /// The way to the next part. Always in sight, the words scroll above it.
+  Widget _onward() {
+    final guide = _guide!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        child: Row(
+          children: [
+            if (_part > 0)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: IconButton.outlined(
+                  key: const ValueKey('guide-previous'),
+                  tooltip: 'Back: ${guide[_part - 1].title}',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => _goTo(_part - 1),
+                ),
+              ),
+            if (_part + 1 < guide.length)
+              Expanded(
+                child: FilledButton(
+                  key: const ValueKey('guide-onward'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  onPressed: () => _goTo(_part + 1),
+                  child: Text(
+                    'Next: ${guide[_part + 1].title}',
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -862,6 +888,46 @@ class _GuideScreenState extends State<GuideScreen>
     ).then((to) {
       if (to != null && mounted) _goTo(to);
     });
+  }
+}
+
+/// As high as its child wants to be, up to [most]. If that is not enough the
+/// child has to scroll anyway, and then it gets the [usual] height.
+class _FitOrScroll extends SingleChildRenderObjectWidget {
+  const _FitOrScroll(
+      {required this.usual, required this.most, required super.child});
+  final double usual, most;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFitOrScroll((usual, most));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFitOrScroll box) =>
+      box.heights = (usual, most);
+}
+
+class _RenderFitOrScroll extends RenderProxyBox {
+  _RenderFitOrScroll(this._heights);
+
+  (double, double) _heights;
+  set heights((double, double) now) {
+    if (now == _heights) return;
+    _heights = now;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final (usual, most) = _heights;
+    final width = constraints.maxWidth;
+    final wants = child!.getMaxIntrinsicHeight(width);
+    child!.layout(
+      BoxConstraints.tightFor(
+          width: width, height: wants > most ? usual : math.max(wants, usual)),
+      parentUsesSize: true,
+    );
+    size = child!.size;
   }
 }
 
