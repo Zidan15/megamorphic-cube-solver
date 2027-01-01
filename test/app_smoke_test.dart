@@ -13,6 +13,18 @@ void main() {
     expect(find.text('How to solve it'), findsOneWidget);
   });
 
+  // Android starts an app before it knows how big the window is.
+  testWidgets('home survives a first frame without any size', (tester) async {
+    tester.view.physicalSize = Size.zero;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MegamorphicApp());
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    await tester.pump();
+    expect(find.text('Scan my puzzle').hitTestable(), findsOneWidget);
+    expect(find.text('How to solve it').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('home in landscape keeps every action reachable',
       (tester) async {
     tester.view.physicalSize = const Size(2340, 1080);

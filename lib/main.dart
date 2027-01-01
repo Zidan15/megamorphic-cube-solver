@@ -247,8 +247,8 @@ class HomeScreen extends StatelessWidget {
               ),
             );
           }
-          final previewHeight = min(c.maxWidth - pad * 2,
-              min(320.0, max(160.0, c.maxHeight * 0.42)));
+          final previewHeight = max(0.0, min(c.maxWidth - pad * 2,
+              min(320.0, max(160.0, c.maxHeight * 0.42))));
           return SingleChildScrollView(
             padding: EdgeInsets.all(pad),
             child: ConstrainedBox(
