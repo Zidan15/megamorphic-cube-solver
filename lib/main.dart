@@ -19,7 +19,7 @@ import 'visualizer/morphix_painter.dart';
 const String appName = 'Mastermorphix Solver';
 
 /// Shown in Settings; the same as the version in pubspec.yaml.
-const String appVersion = '1.8.0';
+const String appVersion = '1.8.1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
