@@ -558,6 +558,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   /// The camera rests while something covers it.
   Future<void> _restCamera() async {
+    // Reading the guide can take a while, so the light goes out as well.
+    if (_guideOpen && _torch) await _toggleTorch();
     await _stopStream();
     // Closed again before the camera had stopped.
     if (mounted && !_covered && _phase == _Phase.live) await _startStream();
