@@ -7,10 +7,12 @@ import '../engine/geometry.dart';
 import '../engine/morphix_state.dart';
 import '../engine/move.dart';
 import '../engine/move_language.dart';
+import '../guide/guide_screen.dart';
 import '../ui/puzzle_palette.dart';
 import '../ui/settings.dart';
 import '../ui/side_scroll.dart';
 import '../visualizer/morphix_painter.dart';
+import 'player_controls.dart';
 import 'solve_views.dart';
 import 'step_bar.dart';
 
@@ -571,18 +573,7 @@ class _SolveScreenState extends State<SolveScreen>
       children: [
         Positioned.fill(
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              // Soft spotlight backdrop: the glossy stickerless plastic
-              // reads best against a dark, slightly lit surface.
-              gradient: RadialGradient(
-                radius: 0.95,
-                colors: [
-                  Color.lerp(scheme.surfaceContainerHighest,
-                      const Color(0xFF2A2C33), 0.5)!,
-                  Color.lerp(scheme.surface, const Color(0xFF0E0F12), 0.6)!,
-                ],
-              ),
-            ),
+            decoration: puzzleBackdrop(scheme),
             child: AnimatedBuilder(
               animation: _anim,
               builder: (context, _) {
@@ -623,8 +614,9 @@ class _SolveScreenState extends State<SolveScreen>
                               : 'Step ${_focusStep + 1} of $_total',
                         ),
                         if (_returnTo != null && !_intro)
-                          _BackToStep(
-                            step: _returnTo! + 1,
+                          BackChip(
+                            key: const ValueKey('solve-back-to-step'),
+                            label: 'Back to step ${_returnTo! + 1}',
                             onBack: () => _jumpTo(_returnTo!),
                             onDismiss: () => setState(() => _returnTo = null),
                           ),
@@ -915,81 +907,18 @@ class _SolveScreenState extends State<SolveScreen>
                 );
               },
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                SizedBox(
-                  width: 60,
-                  child: TextButton(
-                    key: const ValueKey('solve-reset'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(52, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                    ),
-                    onPressed: _index == 0 && _animDir == 0 ? null : _reset,
-                    child: const FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.first_page, size: 22),
-                          Text('To step 1', style: TextStyle(fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                IconButton.filledTonal(
-                  key: const ValueKey('solve-prev'),
-                  tooltip: 'Previous',
-                  iconSize: 28,
-                  icon: const Icon(Icons.skip_previous),
-                  onPressed: _index == 0 && _animDir == 0 ? null : _previous,
-                ),
-                IconButton.filled(
-                  key: const ValueKey('solve-play'),
-                  tooltip: _moving ? 'Pause' : 'Play',
-                  iconSize: 36,
-                  icon: Icon(_moving ? Icons.pause : Icons.play_arrow),
-                  onPressed:
-                      _total == 0 || (_done && _animDir == 0 && !_playing)
-                          ? null
-                          : _togglePlay,
-                ),
-                IconButton.filledTonal(
-                  key: const ValueKey('solve-next'),
-                  tooltip: 'Next',
-                  iconSize: 28,
-                  icon: const Icon(Icons.skip_next),
-                  onPressed: _done && _animDir == 0 ? null : _next,
-                ),
-                SizedBox(
-                  width: 72,
-                  child: TextButton(
-                    key: const ValueKey('solve-speed'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(52, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                    ),
-                    onPressed: _cycleSpeed,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const ExcludeSemantics(
-                            child: Text('Speed', style: TextStyle(fontSize: 11)),
-                          ),
-                          Text(
-                            _speeds[_speed].$1,
-                            semanticsLabel: 'Speed: ${_speeds[_speed].$1}',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            PlayerControls(
+              name: 'solve',
+              startLabel: 'To step 1',
+              playing: _moving,
+              speed: _speeds[_speed].$1,
+              onStart: _index == 0 && _animDir == 0 ? null : _reset,
+              onPrevious: _index == 0 && _animDir == 0 ? null : _previous,
+              onPlay: _total == 0 || (_done && _animDir == 0 && !_playing)
+                  ? null
+                  : _togglePlay,
+              onNext: _done && _animDir == 0 ? null : _next,
+              onSpeed: _cycleSpeed,
             ),
             if (_total > 0)
               SizedBox(
@@ -1094,37 +1023,6 @@ class _StepChip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// "Back to step 7" after jumping to another step.
-class _BackToStep extends StatelessWidget {
-  const _BackToStep({
-    required this.step,
-    required this.onBack,
-    required this.onDismiss,
-  });
-  final int step;
-  final VoidCallback onBack;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    return InputChip(
-      key: const ValueKey('solve-back-to-step'),
-      backgroundColor: morphixHighlightColor,
-      side: BorderSide.none,
-      avatar: const Icon(Icons.undo, size: 18, color: Colors.black),
-      label: Text('Back to step $step'),
-      labelStyle: const TextStyle(
-        color: Colors.black,
-        fontWeight: FontWeight.w700,
-      ),
-      onPressed: onBack,
-      onDeleted: onDismiss,
-      deleteIconColor: Colors.black,
-      deleteButtonTooltipMessage: 'Stay here',
     );
   }
 }
@@ -1289,6 +1187,14 @@ class _NotationChip extends StatelessWidget {
             'turn.',
           ),
           actions: [
+            TextButton(
+              key: const ValueKey('letters-guide'),
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                openGuide(context, part: 'turns');
+              },
+              child: const Text('Try them in 3D'),
+            ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Got it'),

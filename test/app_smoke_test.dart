@@ -10,6 +10,7 @@ void main() {
     expect(find.text('Scan my puzzle'), findsOneWidget);
     expect(find.text('See an example solve'), findsOneWidget);
     expect(find.text('Set up pieces in 3D'), findsOneWidget);
+    expect(find.text('How to solve it'), findsOneWidget);
   });
 
   testWidgets('home in landscape keeps every action reachable',
@@ -22,6 +23,7 @@ void main() {
     for (final label in [
       'Scan my puzzle',
       'Set up pieces in 3D',
+      'How to solve it',
       'See an example solve',
     ]) {
       final finder = find.text(label);

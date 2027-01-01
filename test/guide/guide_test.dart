@@ -259,9 +259,9 @@ void main() {
       'Left side: front goes down',
       'Front: top goes right',
       'Back: top goes right',
-      'Slice in the middle, left to right: front goes down',
-      'Layer in the middle: front goes right',
-      'Slice in the middle, front to back: top goes left',
+      'Slice between left and right: front goes down',
+      'Slice between top and bottom: front goes right',
+      'Slice between front and back: top goes left',
     ]);
   });
 

@@ -15,6 +15,7 @@ import '../engine/assignment.dart';
 import '../engine/colour_scheme.dart';
 import '../engine/geometry.dart';
 import '../engine/morphix_state.dart';
+import '../guide/guide_screen.dart';
 import '../ui/diamond_painter.dart';
 import '../ui/puzzle_palette.dart';
 import '../ui/settings.dart';
@@ -221,6 +222,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   bool _torch = false;
   bool _autoCapture = true;
   bool _showIntro = !ScanOnboarding.seen;
+  bool _guideOpen = false;
+
+  /// The help or the guide is in front of the camera.
+  bool get _covered => _showIntro || _guideOpen;
 
   _Phase _phase = _Phase.live;
   Side _current = kScanOrder.first;
@@ -292,7 +297,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         state == AppLifecycleState.paused) {
       if (!_askingPermission) _disposeCamera();
     } else if (state == AppLifecycleState.resumed) {
-      if (_showIntro || _phase != _Phase.live || _askingPermission) return;
+      if (_covered || _phase != _Phase.live || _askingPermission) return;
       if (_status == _CamStatus.denied ||
           _status == _CamStatus.permanentlyDenied) {
         _recheckPermissionAfterResume();
@@ -318,7 +323,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     } catch (_) {
       return;
     }
-    if (!mounted || _finished || _showIntro || _phase != _Phase.live) return;
+    if (!mounted || _finished || _covered || _phase != _Phase.live) return;
     if (perm.isGranted || perm.isLimited) {
       await _initCamera();
     } else if (perm.isPermanentlyDenied || perm.isRestricted) {
@@ -328,7 +333,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   Future<void> _initCamera({bool fromUser = false}) async {
     if (_controller != null || _initializing) return;
-    if (_showIntro && !fromUser) return;
+    if (_covered && !fromUser) return;
     _initializing = true;
     try {
       await _initCameraInner(fromUser: fromUser);
@@ -402,7 +407,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       }
       _controller = controller;
       _torch = false;
-      if (_phase == _Phase.live && !_showIntro) await _startStream();
+      if (_phase == _Phase.live && !_covered) await _startStream();
       if (stale()) {
         if (_controller == controller) {
           _controller = null;
@@ -551,16 +556,32 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// The camera rests while the help covers it.
-  Future<void> _openHelp() async {
-    setState(() => _showIntro = true);
+  /// The camera rests while something covers it.
+  Future<void> _restCamera() async {
     await _stopStream();
     // Closed again before the camera had stopped.
-    if (mounted && !_showIntro && _phase == _Phase.live) await _startStream();
+    if (mounted && !_covered && _phase == _Phase.live) await _startStream();
+  }
+
+  Future<void> _openHelp() {
+    setState(() => _showIntro = true);
+    return _restCamera();
   }
 
   void _closeHelp() {
     setState(() => _showIntro = false);
+    _wakeCamera();
+  }
+
+  Future<void> _openGuide() async {
+    _guideOpen = true;
+    unawaited(_restCamera());
+    await openGuide(context);
+    _guideOpen = false;
+    if (mounted) _wakeCamera();
+  }
+
+  void _wakeCamera() {
     if (_phase != _Phase.live) return;
     if (_controller != null) {
       _startStream();
@@ -1431,6 +1452,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               if (v == 'layout') _changeLayout();
               if (v == 'manual') _finish(allUnknown: true);
               if (v == 'finish') _confirmFinish();
+              if (v == 'guide') _openGuide();
             },
             itemBuilder: (_) => [
               if (_phase == _Phase.live && _status == _CamStatus.ready)
@@ -1453,6 +1475,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 key: ScanScreen.skipToManualKey,
                 value: 'manual',
                 child: Text('Set up pieces in 3D instead'),
+              ),
+              const PopupMenuItem(
+                value: 'guide',
+                child: Text('How to solve it'),
               ),
             ],
           ),

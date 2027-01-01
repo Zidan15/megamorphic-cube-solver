@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'engine/geometry.dart';
 import 'engine/morphix_state.dart';
 import 'engine/scramble.dart';
+import 'guide/guide_screen.dart';
+import 'guide/guide_text.dart';
 import 'scanner/scan_screen.dart';
 import 'editor/layout_picker.dart';
 import 'editor/piece_editor_screen.dart';
@@ -23,6 +25,8 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Build the solver tables in the background while the user looks around.
   SolverService.instance.warmUp();
+  // In a browser the guide is there even if the connection goes away later.
+  loadGuide().ignore();
   runApp(const MegamorphicApp());
 }
 
@@ -160,6 +164,18 @@ class HomeScreen extends StatelessWidget {
               OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
           onPressed: () =>
               openEditor(context, List.of(MorphixState.solvedStickers)),
+        ),
+        SizedBox(height: compact ? 8 : 12),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.menu_book),
+          label: const Text('How to solve it'),
+          style:
+              OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+          onPressed: () async {
+            // The guide shows the puzzle in the user's own colours.
+            await ensureLayout(context);
+            if (context.mounted) await openGuide(context);
+          },
         ),
         SizedBox(height: compact ? 8 : 12),
         OutlinedButton.icon(

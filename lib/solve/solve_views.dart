@@ -6,6 +6,7 @@ import '../engine/geometry.dart';
 import '../engine/move_language.dart';
 import '../ui/diamond_painter.dart';
 import '../ui/puzzle_palette.dart';
+import '../visualizer/morphix_painter.dart' show morphixHighlightColor;
 
 /// Camera angles (yaw, pitch) of the canonical hold: Front diamond facing
 /// the viewer, Up diamond on top, seen slightly from above.
@@ -62,6 +63,50 @@ class DiamondSwatch extends StatelessWidget {
           outlined: true,
         ),
       ),
+    );
+  }
+}
+
+/// Soft spotlight behind a puzzle: the glossy stickerless plastic reads best
+/// against a dark, slightly lit surface.
+BoxDecoration puzzleBackdrop(ColorScheme scheme) => BoxDecoration(
+      gradient: RadialGradient(
+        radius: 0.95,
+        colors: [
+          Color.lerp(
+              scheme.surfaceContainerHighest, const Color(0xFF2A2C33), 0.5)!,
+          Color.lerp(scheme.surface, const Color(0xFF0E0F12), 0.6)!,
+        ],
+      ),
+    );
+
+/// "Back to step 7" after jumping somewhere else.
+class BackChip extends StatelessWidget {
+  const BackChip({
+    super.key,
+    required this.label,
+    required this.onBack,
+    required this.onDismiss,
+  });
+  final String label;
+  final VoidCallback onBack;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputChip(
+      backgroundColor: morphixHighlightColor,
+      side: BorderSide.none,
+      avatar: const Icon(Icons.undo, size: 18, color: Colors.black),
+      label: Text(label),
+      labelStyle: const TextStyle(
+        color: Colors.black,
+        fontWeight: FontWeight.w700,
+      ),
+      onPressed: onBack,
+      onDeleted: onDismiss,
+      deleteIconColor: Colors.black,
+      deleteButtonTooltipMessage: 'Stay here',
     );
   }
 }

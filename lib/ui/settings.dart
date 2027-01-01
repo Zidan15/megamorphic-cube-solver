@@ -18,6 +18,13 @@ final ValueNotifier<bool> followTurns = ValueNotifier(true);
 /// The user has said which of the two layouts their puzzle has.
 bool layoutChosen = false;
 
+/// A place in the guide: the part, the picture in it, the turn, and how far
+/// down the text was.
+typedef GuidePlace = ({String part, int picture, int turn, double scroll});
+
+/// Where the guide was left.
+GuidePlace guidePlace = (part: '', picture: 0, turn: 0, scroll: 0);
+
 SharedPreferences? _saved;
 
 /// Reads the saved choices. When the phone can't give them, the app starts with
@@ -31,6 +38,15 @@ Future<void> loadSettings() async {
     final layout = saved.getString('layout');
     layoutChosen = ColourScheme.all.any((s) => s.id == layout);
     if (layoutChosen) currentScheme.value = ColourScheme.byId(layout!);
+    if (saved.getStringList('guidePlace')
+        case [final part, final picture, final turn, final scroll]) {
+      guidePlace = (
+        part: part,
+        picture: int.tryParse(picture) ?? 0,
+        turn: int.tryParse(turn) ?? 0,
+        scroll: double.tryParse(scroll) ?? 0,
+      );
+    }
   } catch (e) {
     debugPrint('Settings not loaded: $e');
   }
@@ -46,6 +62,12 @@ void setLayout(ColourScheme layout) {
 void setScanIntroSeen() {
   ScanOnboarding.seen = true;
   _saved?.setBool('scanIntroSeen', true);
+}
+
+void setGuidePlace(GuidePlace at) {
+  guidePlace = at;
+  _saved?.setStringList(
+      'guidePlace', [at.part, '${at.picture}', '${at.turn}', '${at.scroll}']);
 }
 
 void setColourLetters(bool on) {
@@ -132,7 +154,7 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Colour layout'),
                 subtitle: Text(layoutChosen
                     ? 'Layout ${currentScheme.value.id}. Tap to change it.'
-                    : 'Not chosen yet. The app asks before your first scan.'),
+                    : 'Not chosen yet. The app asks when it needs it.'),
                 onTap: () async {
                   await showLayoutPicker(context, showCurrent: layoutChosen);
                   if (context.mounted) redraw(() {});

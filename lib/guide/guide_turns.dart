@@ -181,9 +181,9 @@ String turnWords(Turn turn) {
     'L': 'Left side',
     'F': 'Front',
     'B': 'Back',
-    'M': 'Slice in the middle, left to right',
-    'E': 'Layer in the middle',
-    'S': 'Slice in the middle, front to back',
+    'M': 'Slice between left and right',
+    'E': 'Slice between top and bottom',
+    'S': 'Slice between front and back',
   }[turn.letter]!;
   if (turn.turns == 2) return '$part: half a turn';
   // Where its top goes, or for all others the part that faces you.

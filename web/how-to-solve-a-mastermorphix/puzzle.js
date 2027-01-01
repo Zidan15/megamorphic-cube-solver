@@ -64,7 +64,7 @@ export function wrong(state) {
 
 /** A turn in plain words, for someone who holds the puzzle like in the picture. */
 export function words({ name, axis, angle }) {
-  const part = { U: 'Top', D: 'Bottom', R: 'Right side', L: 'Left side', F: 'Front', B: 'Back', M: 'Slice in the middle, left to right', E: 'Layer in the middle', S: 'Slice in the middle, front to back', y: 'Whole puzzle' }[name[0]];
+  const part = { U: 'Top', D: 'Bottom', R: 'Right side', L: 'Left side', F: 'Front', B: 'Back', M: 'Slice between left and right', E: 'Slice between top and bottom', S: 'Slice between front and back', y: 'Whole puzzle' }[name[0]];
   if (name[1] === '2') return `${part}: half a turn`;
   const watch = axis[2] ? [0, 1, 0] : [0, 0, 1], to = whole(applied(about(axis, angle), watch)); // where its top, or its front, ends up
   const way = to[1] ? (to[1] > 0 ? 'up' : 'down') : to[0] > 0 ? 'right' : 'left';

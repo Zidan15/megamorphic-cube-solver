@@ -10,6 +10,7 @@ import '../engine/colour_scheme.dart';
 import '../engine/geometry.dart';
 import '../engine/morphix_state.dart';
 import '../engine/scramble.dart';
+import '../guide/guide_screen.dart';
 import '../scanner/scan_geometry.dart' show centerPhysical, diamondName;
 import '../ui/puzzle_palette.dart';
 import '../ui/settings.dart';
@@ -357,6 +358,8 @@ class PieceEditorScreenState extends State<PieceEditorScreen> {
                   _reset(PuzzleAssignment.fromState(sampleScrambleState()));
                 case 'view':
                   _camera.reset();
+                case 'guide':
+                  openGuide(context);
               }
             },
             itemBuilder: (_) => const [
@@ -366,6 +369,7 @@ class PieceEditorScreenState extends State<PieceEditorScreen> {
                 child: Text('Fill in an example'),
               ),
               PopupMenuItem(value: 'view', child: Text('Centre puzzle')),
+              PopupMenuItem(value: 'guide', child: Text('How to solve it')),
             ],
           ),
         ],
@@ -741,6 +745,19 @@ class _IssueListState extends State<_IssueList> {
                   '• ${i.message}',
                   style: TextStyle(color: theme.colorScheme.onErrorContainer),
                 ),
+              ),
+            if (widget.report.issues.any((i) => i.parity))
+              TextButton(
+                key: const ValueKey('issue-guide'),
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.onErrorContainer,
+                  textStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.underline),
+                  padding: EdgeInsets.zero,
+                ),
+                onPressed: () => openGuide(context, part: 'broken'),
+                child: const Text('My puzzle really looks like this'),
               ),
           ],
         ),

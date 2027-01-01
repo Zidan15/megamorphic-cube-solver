@@ -171,8 +171,9 @@ class _LayoutChoice extends StatelessWidget {
                     for (var i = 0; i < order.length; i++)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
                           children: [
                             Text(
                               '${i + 1}.',
@@ -200,6 +201,7 @@ class _LayoutChoice extends StatelessWidget {
                               style: theme.textTheme.titleSmall,
                             ),
                           ],
+                          ),
                         ),
                       ),
                     const SizedBox(height: 6),

@@ -28,6 +28,10 @@ flutter:
 
   uses-material-design: true
 
+  # The website's guide. The app shows the same text and turns.
+  assets:
+    - web/how-to-solve-a-mastermorphix/index.html
+
 flutter_launcher_icons:
   android: true
   ios: true

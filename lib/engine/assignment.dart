@@ -236,7 +236,11 @@ class AssignmentSlots {
 class SlotIssue {
   final List<Vec3> slots;
   final String message;
-  const SlotIssue(this.slots, this.message);
+
+  /// All pieces are there, but no turns lead to this. It is a mistake in the
+  /// entry, or the puzzle was put together the wrong way.
+  final bool parity;
+  const SlotIssue(this.slots, this.message, {this.parity = false});
   @override
   String toString() => 'SlotIssue($slots: $message)';
 }
@@ -705,7 +709,8 @@ class PuzzleAssignment {
         SlotIssue(
             odd.isEmpty ? [for (final s in Side.values) s.normal] : odd,
             'This can\'t happen on a real puzzle. Check the highlighted diamonds first. '
-            'If they match yours, look for two tips or face centres that swapped places.')
+            'If they match yours, look for two tips or face centres that swapped places.',
+            parity: true)
       ]);
     }
 
@@ -720,7 +725,8 @@ class PuzzleAssignment {
                 ? [for (var s = 0; s < n; s++) if (AssignmentSlots.kindOf(s) == SlotKind.edge) MorphixState.homes[s]]
                 : flipped,
             'One wedge leans the wrong way. On a real puzzle flipped wedges always come in '
-            'pairs, so check the wedges: tap one that doesn\'t match your puzzle and press Flip.')
+            'pairs, so check the wedges: tap one that doesn\'t match your puzzle and press Flip.',
+            parity: true)
       ]);
     }
 
