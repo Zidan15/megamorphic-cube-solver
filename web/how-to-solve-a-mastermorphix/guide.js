@@ -164,23 +164,23 @@ const pieces = (state, text) => { const s = spots(text); return state.map(p => +
 const FAINT = .87; // pieces that are not finished yet
 const lookAt = text => view(...text.split(' ').map(Number));
 
-/** A still picture: the pieces at these places stand out, or all pieces of a kind. */
-function still({ from = '', mark = '', of, look: way = '-.7 .55', say, cube, ...more }) {
+/** A still picture, from the data- words in the page: the pieces at some places stand out, or all pieces of a kind. */
+function still({ from = '', mark = '', kind: of, look: way = '-.7 .55', say, cube }) {
   const first = run(solved(), from), stands = of ? first.map(p => +(kind(p) === of)) : pieces(first, mark), any = stands.includes(1);
-  return { first, list: [], say, keep: true, goal: () => ({ look: lookAt(way), cube: +(asCube || !!cube), glow: stands, dim: any ? stands.map(x => (1 - x) * .8) : none(), lift: of ? stands.map(x => x * .42) : none() }), ...more };
+  return { first, list: [], say: say.split(' | '), keep: true, goal: () => ({ look: lookAt(way), cube: +(asCube || cube !== undefined), glow: stands, dim: any ? stands.map(x => (1 - x) * .8) : none(), lift: of ? stands.map(x => x * .42) : none() }) };
 }
 
 /** A row of turns, read from the words in the page: "(R' D' R D) ×2 U". */
 function row(p) {
   const turns = [], text = document.createElement('span'); // the turns in the order they are done; in the text each one stands once
   const nodes = p.textContent.trim().split(/\s+/); p.textContent = ''; p.append(text);
-  let group = null;
+  let group = null, line = text; // brackets stay together on one line if they fit
   nodes.forEach((word, i) => {
-    if (i) text.append(' ');
-    if (word[0] === '×') { text.append(word); const times = +word.slice(1); for (let r = 1; r <= times; r++) turns.push(...group.map(e => ({ ...e, round: [r, times] }))); group = null; return; }
-    if (word[0] === '(') { group = []; text.append('('); word = word.slice(1); }
+    if (i) line.append(' ');
+    if (word[0] === '×') { line.append(word); line = text; const times = +word.slice(1); for (let r = 1; r <= times; r++) turns.push(...group.map(e => ({ ...e, round: [r, times] }))); group = null; return; }
+    if (word[0] === '(') { group = []; line = Object.assign(document.createElement('span'), { className: 'group' }); text.append(line); line.append('('); word = word.slice(1); }
     const close = word.endsWith(')'); if (close) word = word.slice(0, -1);
-    const span = Object.assign(document.createElement('span'), { className: 't', textContent: word }); text.append(span); if (close) text.append(')');
+    const span = Object.assign(document.createElement('span'), { className: 't', textContent: word }); line.append(span); if (close) line.append(')');
     const e = { turn: parse(word)[0], word: span }; (group || turns).push(e);
   });
   const rounds = +p.dataset.rounds || 1, list = rounds === 1 ? turns : Array.from({ length: rounds }, (_, r) => turns.map(e => ({ ...e, round: [r + 1, rounds] }))).flat();
@@ -221,20 +221,9 @@ function photos() {
   return stops.map(([side, way, name], i) => ({ aim: 0, go: 900, rest: 900, say: [name, `Photo ${i + 1} of 6`], start: () => { const g = pieces(position, side); goal.look = lookAt(way); goal.glow = g; goal.dim = g.map(x => (1 - x) * .55); } }));
 }
 
+// The two that move. The still pictures stand in the page itself.
 const SCENES = {
   loop: () => ({ first: solved(), list: loop(), again: loop, keep: true, soon: 1200, say: ['This is the finished puzzle'], goal: () => ({ look: view(-.7, .5), cube: +asCube, glow: none(), dim: none(), lift: none() }) }),
-  solved: () => still({ mark: 'U F', look: '-.4 .45', say: ['One diamond on top, one facing you'] }),
-  cube: () => still({ cube: true, say: ['The same puzzle as a 3x3 cube'] }),
-  diamond: () => still({ of: 'diamond', say: ['The 6 diamonds'] }),
-  wedge: () => still({ of: 'wedge', say: ['The 12 wedges'] }),
-  tip: () => still({ of: 'tip', say: ['The 4 tips'] }),
-  centre: () => still({ of: 'centre', look: '.55 .62', say: ['The 4 face centres'] }),
-  'belongs-centre': () => still({ mark: 'U F L UFL', look: '.62 .52', say: ['Red on three diamonds,', 'and the red face centre between them'] }),
-  'belongs-wedge': () => still({ mark: 'U F UF', look: '-.1 .6', say: ['Red on both diamonds,', 'and the red wedge between them'] }),
-  'belongs-tip': () => still({ mark: 'U F R UFR', look: '-.785 .6', say: ['Red, green and blue, each on two diamonds,', 'and the tip between them'] }),
-  'turned-diamond': () => still({ from: "U R L U2 R' L' U R L U2 R' L'", mark: 'U', look: '-.5 .85', say: ['This one is half a turn off'] }),
-  bottom: () => still({ mark: 'D', look: '-.6 -.5', say: ['Yellow and blue at the bottom'] }),
-  same: () => still({ mark: 'UF UL FL', look: '.62 .52', say: ['The three red wedges look the same'] }),
   scan: () => ({ first: solved(), list: photos(), keep: true, glide: 260, say: ['Six diamonds, six photos'], goal: () => ({ look: view(-.3, .3), cube: 0, glow: none(), dim: none(), lift: none() }) }),
 };
 
@@ -247,8 +236,8 @@ function pick() {
 }
 /** Where a scene begins. A row of turns shows its first position from its heading on, and plays when you get to the row. */
 function mark(element) {
-  const own = { element, scene: element.made, make: SCENES[element.dataset.scene] }; if (!element.made) return [own];
-  let top = element; while (!/^H[23]$/.test(top.tagName) && top.previousElementSibling && !top.previousElementSibling.matches('.turns, [data-scene]')) top = top.previousElementSibling;
+  const own = { element, scene: element.made, make: SCENES[element.dataset.scene] || (() => still(element.dataset)) }; if (!element.made) return [own];
+  let top = element; while (!/^H[23]$/.test(top.tagName) && top.previousElementSibling && !top.previousElementSibling.matches('.turns, [data-scene], [data-say]')) top = top.previousElementSibling;
   return top === element ? [own] : [{ element: top, scene: element.made, early: true }, own];
 }
 
@@ -282,9 +271,9 @@ function begin() {
 
   for (const p of document.querySelectorAll('.turns')) p.made = row(p);
   for (const li of document.querySelectorAll('.keys li')) key(li);
-  marks = [...document.querySelectorAll('[data-scene], .turns')].flatMap(mark);
+  marks = [...document.querySelectorAll('[data-scene], [data-say], .turns')].flatMap(mark);
   for (const m of marks) if (m.element.matches('tr')) {
-    const img = m.element.querySelector('img'), b = document.createElement('button'), name = m.element.dataset.scene === 'centre' ? 'face centres' : m.element.dataset.scene + 's';
+    const img = m.element.querySelector('img'), b = document.createElement('button'), name = m.element.dataset.say.replace(/^The \d+ /, '');
     b.type = 'button'; b.className = 'see'; b.setAttribute('aria-label', `Show the ${name} on the puzzle`); b.title = 'Show them'; img.replaceWith(b); b.append(img); b.addEventListener('click', () => show(m.scene ??= m.make()));
   }
   scene = marks[0].scene = marks[0].make(); Object.assign(goal, scene.goal()); list = scene.list; paint();

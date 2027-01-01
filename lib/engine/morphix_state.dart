@@ -109,16 +109,15 @@ class MorphixState {
   factory MorphixState.fromPieces(List<Piece> pieces) =>
       MorphixState._(List.unmodifiable(pieces));
 
-  MorphixState apply(Move m) {
+  MorphixState apply(Turn m) {
     final mat = m.matrix;
-    final n = m.side.normal;
     return MorphixState._(List.unmodifiable([
       for (final p in pieces)
-        p.position.dot(n) == 1 ? p.withRot(mat * p.rot) : p
+        m.takes(p.position) ? p.withRot(mat * p.rot) : p
     ]));
   }
 
-  MorphixState applyAll(Iterable<Move> moves) {
+  MorphixState applyAll(Iterable<Turn> moves) {
     var s = this;
     for (final m in moves) {
       s = s.apply(m);

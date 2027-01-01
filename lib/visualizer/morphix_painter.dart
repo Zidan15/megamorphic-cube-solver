@@ -96,7 +96,7 @@ class MorphixPicker {
 
 /// Rotation angle (radians, about the side's outward normal) of [m].
 /// Clockwise (looking at the side) is negative.
-double moveAngle(Move m) => switch (m.turns) {
+double moveAngle(Turn m) => switch (m.turns) {
   1 => -math.pi / 2,
   2 => -math.pi,
   _ => math.pi / 2,
@@ -172,6 +172,8 @@ class MorphixPainter extends CustomPainter {
     this.showArrow = true,
     this.arrowColor = const Color(0xFFFFFFFF),
     this.highlightSlots,
+    this.fadedSlots,
+    this.pullOut = 0,
     this.selectedSlot,
     this.pulse,
     this.picker,
@@ -184,13 +186,19 @@ class MorphixPainter extends CustomPainter {
 
   /// Move being animated / indicated. Pieces in its layer are rotated by
   /// `ease(progress) * angle`; an arrow shows its direction.
-  final Move? activeMove;
+  final Turn? activeMove;
   final double progress;
   final bool showArrow;
   final Color arrowColor;
 
   /// Slots drawn with a glowing amber outline.
   final Set<Vec3>? highlightSlots;
+
+  /// Slots drawn dark, for pieces that don't matter right now.
+  final Set<Vec3>? fadedSlots;
+
+  /// How far the highlighted pieces are pulled out of the puzzle.
+  final double pullOut;
 
   /// Slot drawn lifted, brightened and with a white outline.
   final Vec3? selectedSlot;
@@ -252,8 +260,7 @@ class MorphixPainter extends CustomPainter {
       final t = Curves.easeInOut.transform(progress.clamp(0.0, 1.0));
       anim = _axisAngle(axis, moveAngle(move) * t);
     }
-    bool inLayer(Piece p) =>
-        move != null && p.position.dot(move.side.normal) == 1;
+    bool inLayer(Piece p) => move != null && move.takes(p.position);
 
     // Camera position in each piece group's frame (the turning slab rotates
     // rigidly, so its grid cells are fixed in the rotated frame).
@@ -309,9 +316,14 @@ class MorphixPainter extends CustomPainter {
       final selected = slot == selectedSlot;
       // Lift the selected piece outward (view space offset).
       var tx = 0.0, ty = 0.0, tz = 0.0;
-      if (selected) {
+      final lift = selected
+          ? _lift
+          : pullOut > 0 && (highlightSlots?.contains(slot) ?? false)
+              ? pullOut
+              : 0.0;
+      if (lift > 0) {
         final dir = Vec3d.fromInt(slot).normalized;
-        final w = _ap(view, dir) * _lift;
+        final w = _ap(view, dir) * lift;
         tx = w.x;
         ty = w.y;
         tz = w.z;
@@ -323,6 +335,7 @@ class MorphixPainter extends CustomPainter {
       tStart[pi] = tBase;
       final ps = surf.positions, ns = surf.normals, shades = surf.shades;
       final bright = selected ? 1.12 : 1.0;
+      final faded = fadedSlots?.contains(slot) ?? false;
       for (var v = 0, i = 0; v < nv; v++, i += 3) {
         final x = ps[i], y = ps[i + 1], z = ps[i + 2];
         final qx = m[0] * x + m[1] * y + m[2] * z + tx;
@@ -366,12 +379,16 @@ class MorphixPainter extends CustomPainter {
             (cut ? 0.35 : 1.0) *
             (_specK * n8 * n8 * n8 * n8 * n8 * n2 + _sheenK * n4 * n2);
         final s = shades[v] * 3;
-        int ch(double c) => ((c * lum + spec) * 255).round().clamp(0, 255);
+        int ch(double c, double dark) {
+          final lit = c * lum + spec;
+          return ((faded ? lit * 0.33 + dark : lit) * 255).round().clamp(0, 255);
+        }
+
         _col[g] =
             (0xFF000000 |
-                    (ch(base[s]) << 16) |
-                    (ch(base[s + 1]) << 8) |
-                    ch(base[s + 2]))
+                    (ch(base[s], 0.07) << 16) |
+                    (ch(base[s + 1], 0.08) << 8) |
+                    ch(base[s + 2], 0.115))
                 .toSigned(32);
       }
 
@@ -577,7 +594,9 @@ class MorphixPainter extends CustomPainter {
           }
         }
         canvas.drawPath(seams, seam);
-        if (colored && colourLetters.value) {
+        if (colored &&
+            colourLetters.value &&
+            !(fadedSlots?.contains(slot) ?? false)) {
           _drawLetters(canvas, surf, vBase, tBase);
         }
       }
@@ -812,7 +831,6 @@ class MorphixPainter extends CustomPainter {
     final layerDist = [
       for (var i = 0; i < n; i++) (layer[i] - camIdx(layerCam)).abs(),
     ];
-    final turnAmbiguous = (layerCam - 0.5).abs() < _planeMargin;
 
     // Tie-break / cycle-break order: layer, then grid distance from the
     // camera's cell, then depth.
@@ -834,7 +852,8 @@ class MorphixPainter extends CustomPainter {
         if (slab[a] != slab[b]) {
           // Turning slab vs the rest: the layer planes along the turn axis
           // separate them (probed when the adjacent one is seen edge-on).
-          if (turnAmbiguous && (layer[a] - layer[b]).abs() == 1) {
+          if ((layer[a] - layer[b]).abs() == 1 &&
+              (layerCam - (layer[a] + layer[b]) / 2).abs() < _planeMargin) {
             front = _probe(a, b, outlines, vStart, tStart, visTris, surfTris);
           }
           if (front == 0) front = (layerDist[b] - layerDist[a]).sign;
@@ -991,18 +1010,23 @@ class MorphixPainter extends CustomPainter {
 
   void _drawArrow(
     Canvas canvas,
-    Move move,
+    Turn move,
     _M view,
     Vec3d camObj,
     Offset Function(Vec3d) project,
     double scale,
   ) {
     final n = Vec3d.fromInt(move.side.normal);
-    final c = n * (mesh.k + 0.75);
-    const r = 1.45;
-    final helper = n.y.abs() < 0.9
-        ? const Vec3d(0, 1, 0)
-        : const Vec3d(0, 0, 1);
+    // A slice has no face to draw on: its arrow runs around the puzzle, on the
+    // part you can see.
+    final slice = move.layer == 0;
+    final c = slice ? Vec3d.zero : n * (mesh.k + 0.75);
+    final r = slice ? mesh.k + 0.85 : 1.45;
+    final helper = slice
+        ? n.cross(camObj)
+        : n.y.abs() < 0.9
+            ? const Vec3d(0, 1, 0)
+            : const Vec3d(0, 0, 1);
     final u = helper.cross(n).normalized;
     final v = n.cross(u); // u x v = n
     final dir = moveAngle(move) < 0 ? -1.0 : 1.0; // -1 = clockwise
@@ -1010,13 +1034,17 @@ class MorphixPainter extends CustomPainter {
     // Start at the spot the words talk about (the part facing the user, or the
     // top of the front and back) and end where the turn takes it, so the arrow
     // and "Turn it UP" always say the same and show how far to turn.
-    final from = Vec3d.fromInt(describeMove(move).probe) - n;
-    final sweep = half ? 1.15 * math.pi : 0.65 * math.pi;
-    final start =
-        math.atan2(from.dot(v), from.dot(u)) - dir * 0.12 * math.pi;
+    final from =
+        Vec3d.fromInt(describeMove(Move(move.side, move.turns)).probe) - n;
+    final sweep = slice
+        ? (half ? 2.5 : 1.7)
+        : (half ? 1.15 : 0.65) * math.pi;
+    final start = slice
+        ? -dir * sweep / 2
+        : math.atan2(from.dot(v), from.dot(u)) - dir * 0.12 * math.pi;
     Vec3d at(double phi) => c + (u * math.cos(phi) + v * math.sin(phi)) * r;
 
-    final facing = n.dot(camObj - c) > 0;
+    final facing = slice || n.dot(camObj - c) > 0;
     final alpha = facing ? 1.0 : 0.6;
     const headLen = 0.55;
     final endPhi = start + dir * sweep;
@@ -1053,7 +1081,7 @@ class MorphixPainter extends CustomPainter {
       final back = at(phi);
       final tip = at(phi + dir * headLen / r);
       final along = (tip - back).normalized;
-      final across = n.cross(along) * 0.34;
+      final across = (slice ? n : n.cross(along)) * 0.34;
       final b0 = back + across;
       final b1 = back - across;
       return _path([
@@ -1119,6 +1147,8 @@ class MorphixPainter extends CustomPainter {
       old.camera != camera ||
       old.selectedSlot != selectedSlot ||
       !_sameSet(old.highlightSlots, highlightSlots) ||
+      !_sameSet(old.fadedSlots, fadedSlots) ||
+      old.pullOut != pullOut ||
       old.pulse != pulse ||
       old.picker != picker ||
       old.mesh != mesh;
@@ -1144,6 +1174,9 @@ class MorphixView extends StatefulWidget {
     this.mesh,
     this.onTapSlot,
     this.highlightSlots,
+    this.steadyGlow = false,
+    this.fadedSlots,
+    this.pullOut = 0,
     this.selectedSlot,
     this.showViewButtons = false,
     this.showViewReset = true,
@@ -1151,7 +1184,7 @@ class MorphixView extends StatefulWidget {
   });
 
   final MorphixState state;
-  final Move? activeMove;
+  final Turn? activeMove;
 
   /// Animation progress of [activeMove] in 0..1 (eased internally).
   final double progress;
@@ -1168,6 +1201,15 @@ class MorphixView extends StatefulWidget {
   /// Pieces (by slot) drawn with a glowing amber outline. The glow pulses
   /// for a few seconds whenever the set changes, then stays lit.
   final Set<Vec3>? highlightSlots;
+
+  /// The glow does not pulse when the set changes.
+  final bool steadyGlow;
+
+  /// Pieces (by slot) drawn dark, for the ones that don't matter right now.
+  final Set<Vec3>? fadedSlots;
+
+  /// How far the highlighted pieces are pulled out of the puzzle.
+  final double pullOut;
 
   /// Piece (by slot) drawn lifted, brightened and with a white outline.
   final Vec3? selectedSlot;
@@ -1230,7 +1272,7 @@ class _MorphixViewState extends State<MorphixView>
 
   /// Pulses a few times then rests fully lit (so tests can settle).
   Future<void> _startPulse() async {
-    if (widget.highlightSlots?.isEmpty ?? true) return;
+    if (widget.steadyGlow || (widget.highlightSlots?.isEmpty ?? true)) return;
     _pulse.stop();
     try {
       for (var i = 0; i < _pulseHalfCycles && mounted; i++) {
@@ -1342,6 +1384,8 @@ class _MorphixViewState extends State<MorphixView>
               showArrow: widget.showArrow,
               mesh: widget.mesh,
               highlightSlots: widget.highlightSlots,
+              fadedSlots: widget.fadedSlots,
+              pullOut: widget.pullOut,
               selectedSlot: widget.selectedSlot,
               pulse: _pulseCurve,
               picker: _picker,

@@ -181,6 +181,9 @@ class MorphixMesh {
   /// Shared, lazily built standard mesh.
   static final MorphixMesh standard = MorphixMesh.build();
 
+  /// The same pieces as a plain 3x3 cube, for the guide.
+  static final MorphixMesh cube = MorphixMesh._cube();
+
   /// Bounding radius of the solved shape (distance of a tip from the centre).
   double get radius => k * math.sqrt(3);
 
@@ -210,6 +213,49 @@ class MorphixMesh {
       out.add(PieceMesh(id, h, List.unmodifiable(polys), _surface(polys, field)));
     }
     return MorphixMesh._(k, gap, bulge, List.unmodifiable(out));
+  }
+
+  factory MorphixMesh._cube() {
+    (double, double) range(int c) => switch (c) {
+          -1 => (-1.5, -0.5 - defaultGap),
+          0 => (-0.5 + defaultGap, 0.5 - defaultGap),
+          _ => (0.5 + defaultGap, 1.5),
+        };
+    // Every side of the cube has two of the colours, one on each side of a
+    // diagonal.
+    Iterable<MeshPolygon> painted(MeshPolygon p) sync* {
+      if (p.centroid.dot(p.normal) < 1.4) {
+        yield p;
+        return;
+      }
+      for (var i = 0; i < 4; i++) {
+        final mine = Vec3d.fromInt(faceNormals[i]);
+        var part = [p];
+        for (var j = 0; j < 4; j++) {
+          if (j == i) continue;
+          final away = Vec3d.fromInt(faceNormals[j]) - mine;
+          part = [
+            for (final q in _clip(part, away.normalized, 0, i))
+              if ((q.normal - p.normal).length < 1e-6) q,
+          ];
+        }
+        for (final q in part) {
+          yield MeshPolygon(q.vertices, q.normal, i);
+        }
+      }
+    }
+
+    final flat = _Pillow(defaultK, 0);
+    return MorphixMesh._(defaultK, defaultGap, 0, List.unmodifiable([
+      for (final (id, h) in MorphixState.homes.indexed)
+        () {
+          final polys = [
+            for (final p in _box(range(h.x), range(h.y), range(h.z)))
+              ...painted(p),
+          ];
+          return PieceMesh(id, h, polys, _surface(polys, flat));
+        }(),
+    ]));
   }
 
   // ---------------------------------------------------------------------

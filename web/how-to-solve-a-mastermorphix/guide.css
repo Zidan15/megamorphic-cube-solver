@@ -104,6 +104,7 @@ td:last-child { width: 6.5rem; padding-right: 0; }
 .turns.on { border-color: var(--edge); }
 .turns:has(.play) { padding-left: .5rem; }
 .turns .t { padding: .08em .22em; margin: 0 -.22em; border-radius: .3em; transition: background .18s var(--out), color .18s var(--out); }
+.turns .group { display: inline-block; }
 .turns .t.now { background: var(--yellow); color: var(--dark); }
 .turns.busy .t:not(.now) { color: var(--soft); }
 

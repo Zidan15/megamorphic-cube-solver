@@ -135,8 +135,8 @@ class MorphixCamera extends ChangeNotifier {
       _Q.axisAngle(0, 0, 1, roll) * _Q.yawPitch(yaw, pitch);
 
   /// Default view: Front toward the viewer, Up on top, slightly from above
-  /// and to the right so U, F and R are visible.
-  final double defaultYaw, defaultPitch;
+  /// and to the right so U, F and R are visible. [reset] goes back to it.
+  double defaultYaw, defaultPitch;
 
   /// Roll of the default view (positive = counter-clockwise on screen).
   final double defaultRoll;
